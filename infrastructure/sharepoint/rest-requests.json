@@ -1,0 +1,184 @@
+{
+  "$comment": "GENERADO por tools/build.py. Solicitudes REST que ejecuta el flujo mediante 'Enviar una solicitud HTTP a SharePoint' (conexión corporativa, sin X-RequestDigest: el conector autentica con OAuth). URIs relativas al sitio.",
+  "site": "https://interconsecurity.sharepoint.com/sites/Desarrollo",
+  "requests": [
+    {
+      "id": "R01_LISTAR_LISTAS_BONOS",
+      "mode": "AUDITAR/APLICAR",
+      "method": "GET",
+      "uri": "_api/web/lists?$select=Id,Title,BaseTemplate,EnableVersioning,MajorVersionLimit,ItemCount,Hidden&$filter=startswith(Title,'Bonos_')",
+      "headers": {
+        "Accept": "application/json;odata=nometadata"
+      },
+      "body": null,
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/use-odata-query-operations-in-sharepoint-rest-requests",
+        "https://learn.microsoft.com/sharepoint/dev/business-apps/power-automate/guidance/working-with-send-sp-http-request"
+      ],
+      "notes": "startswith está soportado en $filter de SharePoint REST. Sólo devuelve listas con prefijo Bonos_."
+    },
+    {
+      "id": "R02_LEER_LISTA",
+      "mode": "AUDITAR/APLICAR",
+      "method": "GET",
+      "uri": "_api/web/lists/getbytitle('{titulo}')?$select=Id,Title,BaseTemplate,EnableVersioning,MajorVersionLimit,ItemCount,HasUniqueRoleAssignments",
+      "headers": {
+        "Accept": "application/json;odata=nometadata"
+      },
+      "body": null,
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-lists-and-list-items-with-rest"
+      ]
+    },
+    {
+      "id": "R03_LEER_CAMPOS",
+      "mode": "AUDITAR/APLICAR",
+      "method": "GET",
+      "uri": "_api/web/lists(guid'{listId}')/fields?$select=Id,Title,InternalName,TypeAsString,Required,Indexed,EnforceUniqueValues,Hidden,ReadOnlyField",
+      "headers": {
+        "Accept": "application/json;odata=nometadata"
+      },
+      "body": null,
+      "docs": [
+        "https://learn.microsoft.com/en-us/previous-versions/office/developer/sharepoint-rest-reference/dn600182(v=office.15)"
+      ],
+      "notes": "Incluye campos ocultos a propósito, para no crear un campo cuyo nombre interno ya existe oculto. La equivalencia por título sólo considera campos visibles."
+    },
+    {
+      "id": "R04_MUESTRA_CONCEPTOS",
+      "mode": "AUDITAR/APLICAR",
+      "method": "GET",
+      "uri": "_api/web/lists(guid'{listId}')/items?$select={auditItemsSelect}&$top=50",
+      "headers": {
+        "Accept": "application/json;odata=nometadata"
+      },
+      "body": null,
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-lists-and-list-items-with-rest"
+      ],
+      "notes": "Sólo Bonos_Conceptos. Lectura para verificar si Title contiene el código HUMAN. El resultado queda en el historial del flujo; no copiarlo al repositorio."
+    },
+    {
+      "id": "W01_CREAR_LISTA",
+      "mode": "APLICAR",
+      "method": "POST",
+      "uri": "_api/web/lists",
+      "headers": {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose"
+      },
+      "body": {
+        "__metadata": {
+          "type": "SP.List"
+        },
+        "AllowContentTypes": true,
+        "BaseTemplate": 100,
+        "ContentTypesEnabled": false,
+        "Description": "Matriz de reglas de bono por concepto, cliente e instalación.",
+        "Title": "Bonos_Matriz"
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-lists-and-list-items-with-rest"
+      ],
+      "notes": "Sólo para listas inexistentes (comparación por título sin distinguir mayúsculas). BaseTemplate 100 = lista, 101 = biblioteca."
+    },
+    {
+      "id": "W02_HABILITAR_VERSIONADO",
+      "mode": "APLICAR",
+      "method": "POST",
+      "uri": "_api/web/lists(guid'{listId}')",
+      "headers": {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose",
+        "X-HTTP-Method": "MERGE",
+        "IF-MATCH": "*"
+      },
+      "body": {
+        "__metadata": {
+          "type": "SP.List"
+        },
+        "EnableVersioning": true,
+        "MajorVersionLimit": 50
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-lists-and-list-items-with-rest",
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/complete-basic-operations-using-sharepoint-rest-endpoints"
+      ],
+      "notes": "X-HTTP-Method MERGE + IF-MATCH '*' (documentado). Para control estricto de concurrencia sustituir '*' por el ETag leído en R02."
+    },
+    {
+      "id": "W03_CREAR_CAMPO",
+      "mode": "APLICAR",
+      "method": "POST",
+      "uri": "_api/web/lists(guid'{listId}')/fields/createfieldasxml",
+      "headers": {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose"
+      },
+      "body": {
+        "parameters": {
+          "__metadata": {
+            "type": "SP.XmlSchemaFieldCreationInformation"
+          },
+          "SchemaXml": "<Field Type=\"Text\" Name=\"ReglaID\" StaticName=\"ReglaID\" DisplayName=\"ReglaID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        }
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/previous-versions/office/developer/sharepoint-rest-reference/dn600182(v=office.15)",
+        "https://learn.microsoft.com/en-us/sharepoint/dev/schema/field-element-field"
+      ],
+      "notes": "Sin 'Options': DisplayName = Name, así el nombre interno resultante es el del esquema. La verificación (pasada 2) confirma el nombre interno."
+    },
+    {
+      "id": "W04_INDICE_UNICIDAD",
+      "mode": "APLICAR",
+      "method": "POST",
+      "uri": "_api/web/lists(guid'{listId}')/fields/getbyinternalnameortitle('{internalName}')",
+      "headers": {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose",
+        "X-HTTP-Method": "MERGE",
+        "IF-MATCH": "*"
+      },
+      "body": {
+        "__metadata": {
+          "type": "SP.Field"
+        },
+        "Indexed": true,
+        "EnforceUniqueValues": true
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/previous-versions/office/developer/sharepoint-rest-reference/dn600182(v=office.15)",
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/complete-basic-operations-using-sharepoint-rest-endpoints"
+      ],
+      "notes": "Sólo en columnas existentes de tipo compatible. EnforceUniqueValues exige índice; fallará si hay valores duplicados (se reporta, no se corrige)."
+    },
+    {
+      "id": "REF_CREAR_CARPETA_PERIODO",
+      "mode": "BACKEND (no lo ejecuta este flujo)",
+      "method": "POST",
+      "uri": "_api/web/folders",
+      "headers": {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose"
+      },
+      "body": {
+        "__metadata": {
+          "type": "SP.Folder"
+        },
+        "ServerRelativeUrl": "/sites/Desarrollo/{urlBiblioteca}/{Anio}/{TipoNomina}/{NumeroPeriodo}/Originales"
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-folders-and-files-with-rest"
+      ],
+      "notes": "Referencia para el backend al crear un periodo real; crear cada nivel en orden. Leer la URL real de la biblioteca con GET _api/web/lists/getbytitle('Bonos_Soportes')/RootFolder?$select=ServerRelativeUrl."
+    }
+  ],
+  "notUsedOnPurpose": [
+    "DELETE de listas, columnas o elementos.",
+    "Cambios de tipo de columna.",
+    "Cambios de permisos (BreakRoleInheritance / RoleAssignments).",
+    "Enlaces de uso compartido.",
+    "Escritura o actualización de elementos de lista."
+  ]
+}
