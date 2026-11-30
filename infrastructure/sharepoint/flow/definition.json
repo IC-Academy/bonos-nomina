@@ -1,0 +1,4261 @@
+{
+  "$comment": "GENERADO por tools/build.py. Definición de REFERENCIA (lenguaje de definición de flujos de Logic Apps / Power Automate). No es un paquete importable.",
+  "properties": {
+    "displayName": "BONOS - 02 - Aprovisionamiento SharePoint",
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "<conexión SharePoint existente>",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Modo",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "AUDITAR (sólo lectura) o APLICAR",
+                  "x-ms-content-hint": "TEXT",
+                  "enum": [
+                    "AUDITAR",
+                    "APLICAR"
+                  ]
+                },
+                "text_1": {
+                  "title": "Confirmacion",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Sólo para APLICAR: escribe APLICAR BONOS",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Inicializar_Sitio": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Sitio",
+                "type": "string",
+                "value": "https://interconsecurity.sharepoint.com/sites/Desarrollo"
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Inicializar_Modo": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Modo",
+                "type": "string",
+                "value": "@{toUpper(trim(coalesce(triggerBody()?['text'], 'AUDITAR')))}"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_Sitio": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_PuedeEscribir": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "PuedeEscribir",
+                "type": "boolean",
+                "value": "@and(equals(variables('Modo'), 'APLICAR'), equals(trim(coalesce(triggerBody()?['text_1'], '')), 'APLICAR BONOS'))"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_Modo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_Pasada": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Pasada",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_PuedeEscribir": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_TotalPasadas": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TotalPasadas",
+                "type": "integer",
+                "value": "@if(variables('PuedeEscribir'), 2, 1)"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_Pasada": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_EscribirAhora": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "EscribirAhora",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_TotalPasadas": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_ListaDisponible": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "ListaDisponible",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_EscribirAhora": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_Reporte": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Reporte",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_ListaDisponible": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Esquema": {
+          "type": "Compose",
+          "inputs": {
+            "schemaVersion": "1.0.0",
+            "site": "https://interconsecurity.sharepoint.com/sites/Desarrollo",
+            "listPrefix": "Bonos_",
+            "lists": [
+              {
+                "title": "Bonos_Usuarios",
+                "baseTemplate": 100,
+                "description": "Usuarios autorizados de la plataforma de bonos y su rol.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Usuarios autorizados de la plataforma de bonos y su rol.",
+                  "Title": "Bonos_Usuarios"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "Nombre",
+                  "Correo",
+                  "EntraObjectID",
+                  "Rol",
+                  "Activo",
+                  "UltimoAcceso"
+                ],
+                "fields": [
+                  {
+                    "internalName": "Title",
+                    "displayName": "Title",
+                    "create": false,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Nombre",
+                    "displayName": "Nombre",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Nombre\" StaticName=\"Nombre\" DisplayName=\"Nombre\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Correo",
+                    "displayName": "Correo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "EntraObjectID",
+                    "displayName": "EntraObjectID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "Rol",
+                    "displayName": "Rol",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Rol\" StaticName=\"Rol\" DisplayName=\"Rol\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Super Admin</CHOICE><CHOICE>Admin</CHOICE><CHOICE>Usuario</CHOICE></CHOICES><Default>Usuario</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "Activo",
+                    "displayName": "Activo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"Activo\" StaticName=\"Activo\" DisplayName=\"Activo\" Required=\"FALSE\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "UltimoAcceso",
+                    "displayName": "UltimoAcceso",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"UltimoAcceso\" StaticName=\"UltimoAcceso\" DisplayName=\"UltimoAcceso\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Periodos",
+                "baseTemplate": 100,
+                "description": "Periodos de nómina y su estado en el flujo de bonos.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Periodos de nómina y su estado en el flujo de bonos.",
+                  "Title": "Bonos_Periodos"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "PeriodoID",
+                  "Anio",
+                  "NumeroPeriodo",
+                  "TipoNomina",
+                  "FechaInicio",
+                  "FechaFin",
+                  "FechaLimite",
+                  "Estatus",
+                  "VersionPeriodo",
+                  "FechaEntrega",
+                  "FechaCierre"
+                ],
+                "fields": [
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "Anio",
+                    "displayName": "Anio",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": true,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"Anio\" StaticName=\"Anio\" DisplayName=\"Anio\" Required=\"TRUE\" Decimals=\"0\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "NumeroPeriodo",
+                    "displayName": "NumeroPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": true,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"NumeroPeriodo\" StaticName=\"NumeroPeriodo\" DisplayName=\"NumeroPeriodo\" Required=\"TRUE\" Decimals=\"0\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "TipoNomina",
+                    "displayName": "TipoNomina",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": true,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"TipoNomina\" StaticName=\"TipoNomina\" DisplayName=\"TipoNomina\" Required=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>SEM II</CHOICE><CHOICE>QNA</CHOICE><CHOICE>IC ADMIN</CHOICE><CHOICE>RECLAMOS</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaInicio",
+                    "displayName": "FechaInicio",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaInicio\" StaticName=\"FechaInicio\" DisplayName=\"FechaInicio\" Required=\"FALSE\" Format=\"DateOnly\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaFin",
+                    "displayName": "FechaFin",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaFin\" StaticName=\"FechaFin\" DisplayName=\"FechaFin\" Required=\"FALSE\" Format=\"DateOnly\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaLimite",
+                    "displayName": "FechaLimite",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaLimite\" StaticName=\"FechaLimite\" DisplayName=\"FechaLimite\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Estatus",
+                    "displayName": "Estatus",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CREADO</CHOICE><CHOICE>CAPTURA</CHOICE><CHOICE>ENTREGADO</CHOICE><CHOICE>VALIDACION</CHOICE><CHOICE>VALIDACION_CERRADA</CHOICE><CHOICE>LAYOUT_GENERADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>CERRADO_DEFINITIVO</CHOICE></CHOICES><Default>CREADO</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "VersionPeriodo",
+                    "displayName": "VersionPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaEntrega",
+                    "displayName": "FechaEntrega",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaEntrega\" StaticName=\"FechaEntrega\" DisplayName=\"FechaEntrega\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaCierre",
+                    "displayName": "FechaCierre",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaCierre\" StaticName=\"FechaCierre\" DisplayName=\"FechaCierre\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Conceptos",
+                "baseTemplate": 100,
+                "description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
+                  "Title": "Bonos_Conceptos"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "Id,Title,NombreConcepto,DescripcionHuman,Activo",
+                "fieldNames": [
+                  "HomologadoHuman"
+                ],
+                "fields": [
+                  {
+                    "internalName": "Title",
+                    "displayName": "Title",
+                    "create": false,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "NombreConcepto",
+                    "displayName": "NombreConcepto",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FamiliaBono",
+                    "displayName": "FamiliaBono",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "DescripcionHuman",
+                    "displayName": "DescripcionHuman",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "TipoProcesoAplicable",
+                    "displayName": "TipoProcesoAplicable",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Activo",
+                    "displayName": "Activo",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "RequiereSoporte",
+                    "displayName": "RequiereSoporte",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "PermiteParcialidad",
+                    "displayName": "PermiteParcialidad",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Observaciones",
+                    "displayName": "Observaciones",
+                    "create": false,
+                    "compatibleTypes": [
+                      "*"
+                    ],
+                    "required": null,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": null,
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "HomologadoHuman",
+                    "displayName": "HomologadoHuman",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"HomologadoHuman\" StaticName=\"HomologadoHuman\" DisplayName=\"HomologadoHuman\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Movimientos",
+                "baseTemplate": 100,
+                "description": "Movimientos de bono por empleado y periodo.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Movimientos de bono por empleado y periodo.",
+                  "Title": "Bonos_Movimientos"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "MovimientoID",
+                  "LlaveOrigen",
+                  "LlaveNegocio",
+                  "PeriodoID",
+                  "NumeroEmpleado",
+                  "NombreEmpleado",
+                  "ConceptoID",
+                  "ClienteID",
+                  "Cliente",
+                  "InstalacionID",
+                  "Instalacion",
+                  "ImporteSolicitado",
+                  "ImporteCalculado",
+                  "ImporteAutorizado",
+                  "Diferencia",
+                  "Estatus",
+                  "Origen",
+                  "TieneSoporte",
+                  "EsExcepcion",
+                  "Justificacion",
+                  "VersionPeriodo",
+                  "CapturadoPor",
+                  "AutorizadoPor",
+                  "FechaAutorizacion",
+                  "ExportacionID"
+                ],
+                "fields": [
+                  {
+                    "internalName": "MovimientoID",
+                    "displayName": "MovimientoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "LlaveOrigen",
+                    "displayName": "LlaveOrigen",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"LlaveOrigen\" StaticName=\"LlaveOrigen\" DisplayName=\"LlaveOrigen\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "LlaveNegocio",
+                    "displayName": "LlaveNegocio",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"LlaveNegocio\" StaticName=\"LlaveNegocio\" DisplayName=\"LlaveNegocio\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "NumeroEmpleado",
+                    "displayName": "NumeroEmpleado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"NumeroEmpleado\" StaticName=\"NumeroEmpleado\" DisplayName=\"NumeroEmpleado\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "NombreEmpleado",
+                    "displayName": "NombreEmpleado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"NombreEmpleado\" StaticName=\"NombreEmpleado\" DisplayName=\"NombreEmpleado\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ConceptoID",
+                    "displayName": "ConceptoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ConceptoID\" StaticName=\"ConceptoID\" DisplayName=\"ConceptoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "ClienteID",
+                    "displayName": "ClienteID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ClienteID\" StaticName=\"ClienteID\" DisplayName=\"ClienteID\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Cliente",
+                    "displayName": "Cliente",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Cliente\" StaticName=\"Cliente\" DisplayName=\"Cliente\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "InstalacionID",
+                    "displayName": "InstalacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"InstalacionID\" StaticName=\"InstalacionID\" DisplayName=\"InstalacionID\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Instalacion",
+                    "displayName": "Instalacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Instalacion\" StaticName=\"Instalacion\" DisplayName=\"Instalacion\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ImporteSolicitado",
+                    "displayName": "ImporteSolicitado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"ImporteSolicitado\" StaticName=\"ImporteSolicitado\" DisplayName=\"ImporteSolicitado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ImporteCalculado",
+                    "displayName": "ImporteCalculado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"ImporteCalculado\" StaticName=\"ImporteCalculado\" DisplayName=\"ImporteCalculado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ImporteAutorizado",
+                    "displayName": "ImporteAutorizado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"ImporteAutorizado\" StaticName=\"ImporteAutorizado\" DisplayName=\"ImporteAutorizado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Diferencia",
+                    "displayName": "Diferencia",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"Diferencia\" StaticName=\"Diferencia\" DisplayName=\"Diferencia\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Estatus",
+                    "displayName": "Estatus",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CAPTURADO</CHOICE><CHOICE>CUMPLE</CHOICE><CHOICE>REVISION</CHOICE><CHOICE>FALTA_EVIDENCIA</CHOICE><CHOICE>APROBADO</CHOICE><CHOICE>RECHAZADO</CHOICE><CHOICE>EXPORTADO</CHOICE><CHOICE>CANCELADO</CHOICE></CHOICES><Default>CAPTURADO</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "Origen",
+                    "displayName": "Origen",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Origen\" StaticName=\"Origen\" DisplayName=\"Origen\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CARGA_ARCHIVO</CHOICE><CHOICE>CAPTURA_MANUAL</CHOICE><CHOICE>SHAREPOINT</CHOICE><CHOICE>CORREO</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "TieneSoporte",
+                    "displayName": "TieneSoporte",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"TieneSoporte\" StaticName=\"TieneSoporte\" DisplayName=\"TieneSoporte\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "EsExcepcion",
+                    "displayName": "EsExcepcion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"EsExcepcion\" StaticName=\"EsExcepcion\" DisplayName=\"EsExcepcion\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Justificacion",
+                    "displayName": "Justificacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionPeriodo",
+                    "displayName": "VersionPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "CapturadoPor",
+                    "displayName": "CapturadoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"CapturadoPor\" StaticName=\"CapturadoPor\" DisplayName=\"CapturadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "AutorizadoPor",
+                    "displayName": "AutorizadoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaAutorizacion",
+                    "displayName": "FechaAutorizacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaAutorizacion\" StaticName=\"FechaAutorizacion\" DisplayName=\"FechaAutorizacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ExportacionID",
+                    "displayName": "ExportacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ExportacionID\" StaticName=\"ExportacionID\" DisplayName=\"ExportacionID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Autorizaciones",
+                "baseTemplate": 100,
+                "description": "Autorizaciones y excepciones sobre movimientos.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Autorizaciones y excepciones sobre movimientos.",
+                  "Title": "Bonos_Autorizaciones"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "AutorizacionID",
+                  "MovimientoID",
+                  "PeriodoID",
+                  "TipoAutorizacion",
+                  "Estatus",
+                  "ImporteAutorizado",
+                  "SolicitadoPor",
+                  "AutorizadoPor",
+                  "FechaAutorizacion",
+                  "Justificacion",
+                  "VersionPeriodo"
+                ],
+                "fields": [
+                  {
+                    "internalName": "AutorizacionID",
+                    "displayName": "AutorizacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"AutorizacionID\" StaticName=\"AutorizacionID\" DisplayName=\"AutorizacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "MovimientoID",
+                    "displayName": "MovimientoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "TipoAutorizacion",
+                    "displayName": "TipoAutorizacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"TipoAutorizacion\" StaticName=\"TipoAutorizacion\" DisplayName=\"TipoAutorizacion\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>NORMAL</CHOICE><CHOICE>EXCEPCION</CHOICE><CHOICE>AJUSTE</CHOICE><CHOICE>REAPERTURA</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Estatus",
+                    "displayName": "Estatus",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>PENDIENTE</CHOICE><CHOICE>APROBADA</CHOICE><CHOICE>RECHAZADA</CHOICE><CHOICE>CANCELADA</CHOICE></CHOICES><Default>PENDIENTE</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "ImporteAutorizado",
+                    "displayName": "ImporteAutorizado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"ImporteAutorizado\" StaticName=\"ImporteAutorizado\" DisplayName=\"ImporteAutorizado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "SolicitadoPor",
+                    "displayName": "SolicitadoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"SolicitadoPor\" StaticName=\"SolicitadoPor\" DisplayName=\"SolicitadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "AutorizadoPor",
+                    "displayName": "AutorizadoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaAutorizacion",
+                    "displayName": "FechaAutorizacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaAutorizacion\" StaticName=\"FechaAutorizacion\" DisplayName=\"FechaAutorizacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Justificacion",
+                    "displayName": "Justificacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionPeriodo",
+                    "displayName": "VersionPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Bitacora",
+                "baseTemplate": 100,
+                "description": "Bitácora de auditoría. Sólo escritura por el backend; usuarios normales sólo lectura (permisos a revisar manualmente).",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Bitácora de auditoría. Sólo escritura por el backend; usuarios normales sólo lectura (permisos a revisar manualmente).",
+                  "Title": "Bonos_Bitacora"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "EventoID",
+                  "FechaEvento",
+                  "Usuario",
+                  "Accion",
+                  "Entidad",
+                  "RegistroID",
+                  "PeriodoID",
+                  "ValorAnterior",
+                  "ValorNuevo",
+                  "Justificacion",
+                  "Resultado"
+                ],
+                "fields": [
+                  {
+                    "internalName": "EventoID",
+                    "displayName": "EventoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"EventoID\" StaticName=\"EventoID\" DisplayName=\"EventoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "FechaEvento",
+                    "displayName": "FechaEvento",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaEvento\" StaticName=\"FechaEvento\" DisplayName=\"FechaEvento\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "Usuario",
+                    "displayName": "Usuario",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"Usuario\" StaticName=\"Usuario\" DisplayName=\"Usuario\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Accion",
+                    "displayName": "Accion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Accion\" StaticName=\"Accion\" DisplayName=\"Accion\" Required=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Entidad",
+                    "displayName": "Entidad",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Entidad\" StaticName=\"Entidad\" DisplayName=\"Entidad\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "RegistroID",
+                    "displayName": "RegistroID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"RegistroID\" StaticName=\"RegistroID\" DisplayName=\"RegistroID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "ValorAnterior",
+                    "displayName": "ValorAnterior",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"ValorAnterior\" StaticName=\"ValorAnterior\" DisplayName=\"ValorAnterior\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ValorNuevo",
+                    "displayName": "ValorNuevo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"ValorNuevo\" StaticName=\"ValorNuevo\" DisplayName=\"ValorNuevo\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Justificacion",
+                    "displayName": "Justificacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Resultado",
+                    "displayName": "Resultado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Resultado\" StaticName=\"Resultado\" DisplayName=\"Resultado\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EXITO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>RECHAZADO</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Matriz",
+                "baseTemplate": 100,
+                "description": "Matriz de reglas de bono por concepto, cliente e instalación.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Matriz de reglas de bono por concepto, cliente e instalación.",
+                  "Title": "Bonos_Matriz"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "ReglaID",
+                  "ConceptoID",
+                  "ClienteID",
+                  "InstalacionID",
+                  "TipoImporte",
+                  "Importe",
+                  "Periodicidad",
+                  "RequiereAsistencia",
+                  "RequiereSoporte",
+                  "PermiteParcialidad",
+                  "FechaVigenciaInicio",
+                  "FechaVigenciaFin",
+                  "VersionMatriz",
+                  "Activo",
+                  "AutorizadoPor"
+                ],
+                "fields": [
+                  {
+                    "internalName": "ReglaID",
+                    "displayName": "ReglaID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ReglaID\" StaticName=\"ReglaID\" DisplayName=\"ReglaID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "ConceptoID",
+                    "displayName": "ConceptoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ConceptoID\" StaticName=\"ConceptoID\" DisplayName=\"ConceptoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "ClienteID",
+                    "displayName": "ClienteID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ClienteID\" StaticName=\"ClienteID\" DisplayName=\"ClienteID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "InstalacionID",
+                    "displayName": "InstalacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"InstalacionID\" StaticName=\"InstalacionID\" DisplayName=\"InstalacionID\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "TipoImporte",
+                    "displayName": "TipoImporte",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"TipoImporte\" StaticName=\"TipoImporte\" DisplayName=\"TipoImporte\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>NETO</CHOICE><CHOICE>BRUTO</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Importe",
+                    "displayName": "Importe",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"Importe\" StaticName=\"Importe\" DisplayName=\"Importe\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Periodicidad",
+                    "displayName": "Periodicidad",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Periodicidad\" StaticName=\"Periodicidad\" DisplayName=\"Periodicidad\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>SEMANAL</CHOICE><CHOICE>QUINCENAL</CHOICE><CHOICE>MENSUAL</CHOICE><CHOICE>POR_EVENTO</CHOICE><CHOICE>UNICA</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "RequiereAsistencia",
+                    "displayName": "RequiereAsistencia",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"RequiereAsistencia\" StaticName=\"RequiereAsistencia\" DisplayName=\"RequiereAsistencia\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "RequiereSoporte",
+                    "displayName": "RequiereSoporte",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"RequiereSoporte\" StaticName=\"RequiereSoporte\" DisplayName=\"RequiereSoporte\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "PermiteParcialidad",
+                    "displayName": "PermiteParcialidad",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"PermiteParcialidad\" StaticName=\"PermiteParcialidad\" DisplayName=\"PermiteParcialidad\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaVigenciaInicio",
+                    "displayName": "FechaVigenciaInicio",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaVigenciaInicio\" StaticName=\"FechaVigenciaInicio\" DisplayName=\"FechaVigenciaInicio\" Required=\"FALSE\" Format=\"DateOnly\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaVigenciaFin",
+                    "displayName": "FechaVigenciaFin",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaVigenciaFin\" StaticName=\"FechaVigenciaFin\" DisplayName=\"FechaVigenciaFin\" Required=\"FALSE\" Format=\"DateOnly\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionMatriz",
+                    "displayName": "VersionMatriz",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionMatriz\" StaticName=\"VersionMatriz\" DisplayName=\"VersionMatriz\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Activo",
+                    "displayName": "Activo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"Activo\" StaticName=\"Activo\" DisplayName=\"Activo\" Required=\"FALSE\" Indexed=\"TRUE\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "AutorizadoPor",
+                    "displayName": "AutorizadoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Validaciones",
+                "baseTemplate": 100,
+                "description": "Resultados del motor de validaciones por movimiento.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Resultados del motor de validaciones por movimiento.",
+                  "Title": "Bonos_Validaciones"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "ValidacionID",
+                  "MovimientoID",
+                  "PeriodoID",
+                  "CodigoRegla",
+                  "Resultado",
+                  "EsBloqueante",
+                  "ValorEsperado",
+                  "ValorEncontrado",
+                  "Detalle",
+                  "Fuente",
+                  "FechaValidacion",
+                  "VersionRegla"
+                ],
+                "fields": [
+                  {
+                    "internalName": "ValidacionID",
+                    "displayName": "ValidacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ValidacionID\" StaticName=\"ValidacionID\" DisplayName=\"ValidacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "MovimientoID",
+                    "displayName": "MovimientoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "CodigoRegla",
+                    "displayName": "CodigoRegla",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"CodigoRegla\" StaticName=\"CodigoRegla\" DisplayName=\"CodigoRegla\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Resultado",
+                    "displayName": "Resultado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Resultado\" StaticName=\"Resultado\" DisplayName=\"Resultado\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>VALIDO</CHOICE><CHOICE>ADVERTENCIA</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>EXCEPCION</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "EsBloqueante",
+                    "displayName": "EsBloqueante",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Boolean"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"EsBloqueante\" StaticName=\"EsBloqueante\" DisplayName=\"EsBloqueante\" Required=\"FALSE\"><Default>0</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ValorEsperado",
+                    "displayName": "ValorEsperado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ValorEsperado\" StaticName=\"ValorEsperado\" DisplayName=\"ValorEsperado\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ValorEncontrado",
+                    "displayName": "ValorEncontrado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ValorEncontrado\" StaticName=\"ValorEncontrado\" DisplayName=\"ValorEncontrado\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Detalle",
+                    "displayName": "Detalle",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Note"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Note\" Name=\"Detalle\" StaticName=\"Detalle\" DisplayName=\"Detalle\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Fuente",
+                    "displayName": "Fuente",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Fuente\" StaticName=\"Fuente\" DisplayName=\"Fuente\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaValidacion",
+                    "displayName": "FechaValidacion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaValidacion\" StaticName=\"FechaValidacion\" DisplayName=\"FechaValidacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionRegla",
+                    "displayName": "VersionRegla",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"VersionRegla\" StaticName=\"VersionRegla\" DisplayName=\"VersionRegla\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Exportaciones",
+                "baseTemplate": 100,
+                "description": "Exportaciones de layout HUMAN generadas por periodo.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 100,
+                  "ContentTypesEnabled": false,
+                  "Description": "Exportaciones de layout HUMAN generadas por periodo.",
+                  "Title": "Bonos_Exportaciones"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "ExportacionID",
+                  "PeriodoID",
+                  "LoteHuman",
+                  "VersionPeriodo",
+                  "TotalMovimientos",
+                  "ImporteTotal",
+                  "NombreArchivo",
+                  "ArchivoURL",
+                  "HashSHA256",
+                  "LlaveIdempotencia",
+                  "GeneradoPor",
+                  "FechaGeneracion",
+                  "Estatus"
+                ],
+                "fields": [
+                  {
+                    "internalName": "ExportacionID",
+                    "displayName": "ExportacionID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"ExportacionID\" StaticName=\"ExportacionID\" DisplayName=\"ExportacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "LoteHuman",
+                    "displayName": "LoteHuman",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"LoteHuman\" StaticName=\"LoteHuman\" DisplayName=\"LoteHuman\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionPeriodo",
+                    "displayName": "VersionPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "TotalMovimientos",
+                    "displayName": "TotalMovimientos",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"TotalMovimientos\" StaticName=\"TotalMovimientos\" DisplayName=\"TotalMovimientos\" Required=\"FALSE\" Decimals=\"0\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ImporteTotal",
+                    "displayName": "ImporteTotal",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Currency"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Currency\" Name=\"ImporteTotal\" StaticName=\"ImporteTotal\" DisplayName=\"ImporteTotal\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "NombreArchivo",
+                    "displayName": "NombreArchivo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"NombreArchivo\" StaticName=\"NombreArchivo\" DisplayName=\"NombreArchivo\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "ArchivoURL",
+                    "displayName": "ArchivoURL",
+                    "create": true,
+                    "compatibleTypes": [
+                      "URL"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"URL\" Name=\"ArchivoURL\" StaticName=\"ArchivoURL\" DisplayName=\"ArchivoURL\" Required=\"FALSE\" Format=\"Hyperlink\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "HashSHA256",
+                    "displayName": "HashSHA256",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"HashSHA256\" StaticName=\"HashSHA256\" DisplayName=\"HashSHA256\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "LlaveIdempotencia",
+                    "displayName": "LlaveIdempotencia",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": true,
+                    "indexed": true,
+                    "unique": true,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"LlaveIdempotencia\" StaticName=\"LlaveIdempotencia\" DisplayName=\"LlaveIdempotencia\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "GeneradoPor",
+                    "displayName": "GeneradoPor",
+                    "create": true,
+                    "compatibleTypes": [
+                      "User"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"User\" Name=\"GeneradoPor\" StaticName=\"GeneradoPor\" DisplayName=\"GeneradoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "FechaGeneracion",
+                    "displayName": "FechaGeneracion",
+                    "create": true,
+                    "compatibleTypes": [
+                      "DateTime"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"DateTime\" Name=\"FechaGeneracion\" StaticName=\"FechaGeneracion\" DisplayName=\"FechaGeneracion\" Required=\"FALSE\" Format=\"DateTime\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Estatus",
+                    "displayName": "Estatus",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EN_PROCESO</CHOICE><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>EN_PROCESO</Default></Field>"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Bonos_Soportes",
+                "baseTemplate": 101,
+                "description": "Biblioteca de soportes documentales. Carpetas por periodo las crea el backend al abrir un periodo real.",
+                "createBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "AllowContentTypes": true,
+                  "BaseTemplate": 101,
+                  "ContentTypesEnabled": false,
+                  "Description": "Biblioteca de soportes documentales. Carpetas por periodo las crea el backend al abrir un periodo real.",
+                  "Title": "Bonos_Soportes"
+                },
+                "versioning": {
+                  "enabled": true,
+                  "majorVersionLimit": 50
+                },
+                "versioningBody": {
+                  "__metadata": {
+                    "type": "SP.List"
+                  },
+                  "EnableVersioning": true,
+                  "MajorVersionLimit": 50
+                },
+                "auditItemsSelect": "",
+                "fieldNames": [
+                  "PeriodoID",
+                  "MovimientoID",
+                  "NumeroEmpleado",
+                  "TipoDocumento",
+                  "VersionPeriodo",
+                  "Origen",
+                  "HashSHA256"
+                ],
+                "fields": [
+                  {
+                    "internalName": "PeriodoID",
+                    "displayName": "PeriodoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "MovimientoID",
+                    "displayName": "MovimientoID",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "NumeroEmpleado",
+                    "displayName": "NumeroEmpleado",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"NumeroEmpleado\" StaticName=\"NumeroEmpleado\" DisplayName=\"NumeroEmpleado\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  },
+                  {
+                    "internalName": "TipoDocumento",
+                    "displayName": "TipoDocumento",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Choice"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"TipoDocumento\" StaticName=\"TipoDocumento\" DisplayName=\"TipoDocumento\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>ORIGINAL</CHOICE><CHOICE>EVIDENCIA</CHOICE><CHOICE>AUTORIZACION</CHOICE><CHOICE>EXPORTACION_HUMAN</CHOICE><CHOICE>OTRO</CHOICE></CHOICES></Field>"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "VersionPeriodo",
+                    "displayName": "VersionPeriodo",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Number",
+                      "Integer"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "Origen",
+                    "displayName": "Origen",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": false,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Origen\" StaticName=\"Origen\" DisplayName=\"Origen\" Required=\"FALSE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": null
+                  },
+                  {
+                    "internalName": "HashSHA256",
+                    "displayName": "HashSHA256",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"HashSHA256\" StaticName=\"HashSHA256\" DisplayName=\"HashSHA256\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_Reporte": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Validar_Modo": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@or(not(contains(createArray('AUDITAR', 'APLICAR'), variables('Modo'))), and(equals(variables('Modo'), 'APLICAR'), not(variables('PuedeEscribir'))))",
+                  true
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Terminar_Modo_Invalido": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "MODO_INVALIDO",
+                  "message": "Modo debe ser AUDITAR o APLICAR. APLICAR exige Confirmacion = APLICAR BONOS. No se realizó ninguna operación."
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Esquema": [
+              "Succeeded"
+            ]
+          }
+        },
+        "TRY": {
+          "type": "Scope",
+          "actions": {
+            "Pasadas": {
+              "type": "Until",
+              "expression": "@greaterOrEquals(variables('Pasada'), variables('TotalPasadas'))",
+              "limit": {
+                "count": 2,
+                "timeout": "PT2H"
+              },
+              "actions": {
+                "Incrementar_Pasada": {
+                  "type": "IncrementVariable",
+                  "inputs": {
+                    "name": "Pasada",
+                    "value": 1
+                  },
+                  "runAfter": {}
+                },
+                "Fijar_EscribirAhora": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "EscribirAhora",
+                    "value": "@and(variables('PuedeEscribir'), equals(variables('Pasada'), 1))"
+                  },
+                  "runAfter": {
+                    "Incrementar_Pasada": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "GET_Listas": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@variables('Sitio')",
+                      "parameters/method": "GET",
+                      "parameters/uri": "_api/web/lists?$select=Id,Title,BaseTemplate,EnableVersioning,MajorVersionLimit,ItemCount,Hidden&$filter=startswith(Title,'Bonos_')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata"
+                      }
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 6,
+                      "interval": "PT10S",
+                      "minimumInterval": "PT5S",
+                      "maximumInterval": "PT2M"
+                    }
+                  },
+                  "runAfter": {
+                    "Fijar_EscribirAhora": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Por_Cada_Lista": {
+                  "type": "Foreach",
+                  "foreach": "@outputs('Esquema')?['lists']",
+                  "actions": {
+                    "Lista_Existente": {
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@body('GET_Listas')?['value']",
+                        "where": "@equals(toLower(item()?['Title']), toLower(items('Por_Cada_Lista')?['title']))"
+                      },
+                      "runAfter": {}
+                    },
+                    "Fijar_ListaDisponible": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "ListaDisponible",
+                        "value": "@greater(length(body('Lista_Existente')), 0)"
+                      },
+                      "runAfter": {
+                        "Lista_Existente": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Si_Falta_Lista": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "equals": [
+                              "@not(variables('ListaDisponible'))",
+                              true
+                            ]
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "Crear_Lista": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('EscribirAhora')",
+                                  true
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Crear_Lista_HTTP": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@variables('Sitio')",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "_api/web/lists",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=verbose",
+                                    "Content-Type": "application/json;odata=verbose"
+                                  },
+                                  "parameters/body": "@{string(items('Por_Cada_Lista')?['createBody'])}"
+                                },
+                                "authentication": "@parameters('$authentication')",
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 6,
+                                  "interval": "PT10S",
+                                  "minimumInterval": "PT5S",
+                                  "maximumInterval": "PT2M"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Crear_Lista_Reportar": {
+                              "type": "AppendToArrayVariable",
+                              "inputs": {
+                                "name": "Reporte",
+                                "value": {
+                                  "pasada": "@variables('Pasada')",
+                                  "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                  "objeto": "LISTA",
+                                  "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                                  "estado": "FALTANTE",
+                                  "accion": "CREAR",
+                                  "resultado": "@{if(and(greaterOrEquals(int(coalesce(outputs('Crear_Lista_HTTP')?['statusCode'],0)),200),less(int(coalesce(outputs('Crear_Lista_HTTP')?['statusCode'],0)),300)),'APLICADO','ERROR')}",
+                                  "detalle": "@{concat('HTTP ', string(outputs('Crear_Lista_HTTP')?['statusCode']), ' ', take(string(outputs('Crear_Lista_HTTP')?['body']), 800))}",
+                                  "fechaUtc": "@{utcNow()}"
+                                }
+                              },
+                              "runAfter": {
+                                "Crear_Lista_HTTP": [
+                                  "Succeeded",
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            },
+                            "Fijar_Lista_Creada": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "ListaDisponible",
+                                "value": "@and(greaterOrEquals(int(coalesce(outputs('Crear_Lista_HTTP')?['statusCode'],0)),200),less(int(coalesce(outputs('Crear_Lista_HTTP')?['statusCode'],0)),300))"
+                              },
+                              "runAfter": {
+                                "Crear_Lista_Reportar": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Crear_Lista_Reportar_Pendiente": {
+                                "type": "AppendToArrayVariable",
+                                "inputs": {
+                                  "name": "Reporte",
+                                  "value": {
+                                    "pasada": "@variables('Pasada')",
+                                    "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                    "objeto": "LISTA",
+                                    "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                                    "estado": "FALTANTE",
+                                    "accion": "CREAR",
+                                    "resultado": "PENDIENTE",
+                                    "detalle": "@{concat('Se creará (BaseTemplate ', string(items('Por_Cada_Lista')?['baseTemplate']), ') con columnas: ', join(items('Por_Cada_Lista')?['fieldNames'], ', '))}",
+                                    "fechaUtc": "@{utcNow()}"
+                                  }
+                                },
+                                "runAfter": {}
+                              }
+                            }
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Fijar_ListaDisponible": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Si_Lista_Disponible": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "equals": [
+                              "@variables('ListaDisponible')",
+                              true
+                            ]
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "GET_Lista": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@variables('Sitio')",
+                              "parameters/method": "GET",
+                              "parameters/uri": "_api/web/lists/getbytitle('@{items('Por_Cada_Lista')?['title']}')?$select=Id,Title,BaseTemplate,EnableVersioning,MajorVersionLimit,ItemCount,HasUniqueRoleAssignments",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=nometadata"
+                              }
+                            },
+                            "authentication": "@parameters('$authentication')",
+                            "retryPolicy": {
+                              "type": "exponential",
+                              "count": 6,
+                              "interval": "PT10S",
+                              "minimumInterval": "PT5S",
+                              "maximumInterval": "PT2M"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "Reportar_Estado_Lista": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "Reporte",
+                            "value": {
+                              "pasada": "@variables('Pasada')",
+                              "lista": "@{items('Por_Cada_Lista')?['title']}",
+                              "objeto": "LISTA",
+                              "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                              "estado": "@{if(equals(body('GET_Lista')?['BaseTemplate'], items('Por_Cada_Lista')?['baseTemplate']), 'EXISTE', 'PLANTILLA_DIFERENTE')}",
+                              "accion": "NINGUNA",
+                              "resultado": "@{if(equals(body('GET_Lista')?['BaseTemplate'], items('Por_Cada_Lista')?['baseTemplate']), 'OK', 'REVISAR')}",
+                              "detalle": "@{concat('BaseTemplate=', string(body('GET_Lista')?['BaseTemplate']), '; Elementos=', string(body('GET_Lista')?['ItemCount']), '; Versionado=', string(body('GET_Lista')?['EnableVersioning']), '; MaxVersiones=', string(body('GET_Lista')?['MajorVersionLimit']), '; PermisosUnicos=', string(body('GET_Lista')?['HasUniqueRoleAssignments']))}",
+                              "fechaUtc": "@{utcNow()}"
+                            }
+                          },
+                          "runAfter": {
+                            "GET_Lista": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Si_Falta_Versionado": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@and(equals(items('Por_Cada_Lista')?['versioning']?['enabled'], true), not(equals(body('GET_Lista')?['EnableVersioning'], true)))",
+                                  true
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Versionado": {
+                              "type": "If",
+                              "expression": {
+                                "and": [
+                                  {
+                                    "equals": [
+                                      "@variables('EscribirAhora')",
+                                      true
+                                    ]
+                                  }
+                                ]
+                              },
+                              "actions": {
+                                "Versionado_HTTP": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@variables('Sitio')",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "_api/web/lists(guid'@{body('GET_Lista')?['Id']}')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=verbose",
+                                        "Content-Type": "application/json;odata=verbose",
+                                        "X-HTTP-Method": "MERGE",
+                                        "IF-MATCH": "*"
+                                      },
+                                      "parameters/body": "@{string(items('Por_Cada_Lista')?['versioningBody'])}"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "exponential",
+                                      "count": 6,
+                                      "interval": "PT10S",
+                                      "minimumInterval": "PT5S",
+                                      "maximumInterval": "PT2M"
+                                    }
+                                  },
+                                  "runAfter": {}
+                                },
+                                "Versionado_Reportar": {
+                                  "type": "AppendToArrayVariable",
+                                  "inputs": {
+                                    "name": "Reporte",
+                                    "value": {
+                                      "pasada": "@variables('Pasada')",
+                                      "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                      "objeto": "VERSIONADO",
+                                      "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                                      "estado": "VERSIONADO_DESACTIVADO",
+                                      "accion": "ACTUALIZAR",
+                                      "resultado": "@{if(and(greaterOrEquals(int(coalesce(outputs('Versionado_HTTP')?['statusCode'],0)),200),less(int(coalesce(outputs('Versionado_HTTP')?['statusCode'],0)),300)),'APLICADO','ERROR')}",
+                                      "detalle": "@{concat('HTTP ', string(outputs('Versionado_HTTP')?['statusCode']), ' ', take(string(outputs('Versionado_HTTP')?['body']), 800))}",
+                                      "fechaUtc": "@{utcNow()}"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Versionado_HTTP": [
+                                      "Succeeded",
+                                      "Failed",
+                                      "TimedOut"
+                                    ]
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Versionado_Reportar_Pendiente": {
+                                    "type": "AppendToArrayVariable",
+                                    "inputs": {
+                                      "name": "Reporte",
+                                      "value": {
+                                        "pasada": "@variables('Pasada')",
+                                        "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                        "objeto": "VERSIONADO",
+                                        "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                                        "estado": "VERSIONADO_DESACTIVADO",
+                                        "accion": "ACTUALIZAR",
+                                        "resultado": "PENDIENTE",
+                                        "detalle": "@{concat('Se habilitará versionado con ', string(items('Por_Cada_Lista')?['versioning']?['majorVersionLimit']), ' versiones principales')}",
+                                        "fechaUtc": "@{utcNow()}"
+                                      }
+                                    },
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Reportar_Estado_Lista": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Si_Muestra_Registros": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@not(empty(coalesce(items('Por_Cada_Lista')?['auditItemsSelect'], '')))",
+                                  true
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "GET_Muestra": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "parameters": {
+                                  "dataset": "@variables('Sitio')",
+                                  "parameters/method": "GET",
+                                  "parameters/uri": "_api/web/lists(guid'@{body('GET_Lista')?['Id']}')/items?$select=@{items('Por_Cada_Lista')?['auditItemsSelect']}&$top=50",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=nometadata"
+                                  }
+                                },
+                                "authentication": "@parameters('$authentication')",
+                                "retryPolicy": {
+                                  "type": "exponential",
+                                  "count": 6,
+                                  "interval": "PT10S",
+                                  "minimumInterval": "PT5S",
+                                  "maximumInterval": "PT2M"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Reportar_Muestra": {
+                              "type": "AppendToArrayVariable",
+                              "inputs": {
+                                "name": "Reporte",
+                                "value": {
+                                  "pasada": "@variables('Pasada')",
+                                  "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                  "objeto": "MUESTRA_REGISTROS",
+                                  "nombre": "@{items('Por_Cada_Lista')?['title']}",
+                                  "estado": "LECTURA",
+                                  "accion": "NINGUNA",
+                                  "resultado": "INFO",
+                                  "detalle": "@{take(concat('HTTP ', string(outputs('GET_Muestra')?['statusCode']), ' ', string(outputs('GET_Muestra')?['body'])), 3000)}",
+                                  "fechaUtc": "@{utcNow()}"
+                                }
+                              },
+                              "runAfter": {
+                                "GET_Muestra": [
+                                  "Succeeded",
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Si_Falta_Versionado": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "GET_Campos": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "HttpRequest"
+                            },
+                            "parameters": {
+                              "dataset": "@variables('Sitio')",
+                              "parameters/method": "GET",
+                              "parameters/uri": "_api/web/lists(guid'@{body('GET_Lista')?['Id']}')/fields?$select=Id,Title,InternalName,TypeAsString,Required,Indexed,EnforceUniqueValues,Hidden,ReadOnlyField",
+                              "parameters/headers": {
+                                "Accept": "application/json;odata=nometadata"
+                              }
+                            },
+                            "authentication": "@parameters('$authentication')",
+                            "retryPolicy": {
+                              "type": "exponential",
+                              "count": 6,
+                              "interval": "PT10S",
+                              "minimumInterval": "PT5S",
+                              "maximumInterval": "PT2M"
+                            }
+                          },
+                          "runAfter": {
+                            "Si_Muestra_Registros": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Por_Cada_Campo": {
+                          "type": "Foreach",
+                          "foreach": "@items('Por_Cada_Lista')?['fields']",
+                          "actions": {
+                            "Campo_Por_Nombre": {
+                              "type": "Query",
+                              "inputs": {
+                                "from": "@body('GET_Campos')?['value']",
+                                "where": "@equals(item()?['InternalName'], items('Por_Cada_Campo')?['internalName'])"
+                              },
+                              "runAfter": {}
+                            },
+                            "Campo_Equivalente": {
+                              "type": "Query",
+                              "inputs": {
+                                "from": "@body('GET_Campos')?['value']",
+                                "where": "@and(not(equals(item()?['InternalName'], items('Por_Cada_Campo')?['internalName'])), equals(item()?['Hidden'], false), or(equals(toLower(item()?['InternalName']), toLower(items('Por_Cada_Campo')?['internalName'])), equals(toLower(item()?['Title']), toLower(items('Por_Cada_Campo')?['displayName']))))"
+                              },
+                              "runAfter": {
+                                "Campo_Por_Nombre": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Estado_Campo": {
+                              "type": "Compose",
+                              "inputs": "@if(greater(length(body('Campo_Por_Nombre')),0), if(not(or(contains(items('Por_Cada_Campo')?['compatibleTypes'],'*'), contains(items('Por_Cada_Campo')?['compatibleTypes'], first(body('Campo_Por_Nombre'))?['TypeAsString']))), 'REVISAR',  if(or(and(items('Por_Cada_Campo')?['indexed'], not(equals(first(body('Campo_Por_Nombre'))?['Indexed'], true))), and(items('Por_Cada_Campo')?['unique'], not(equals(first(body('Campo_Por_Nombre'))?['EnforceUniqueValues'], true)))), 'AJUSTAR', 'OK')), if(or(greater(length(body('Campo_Equivalente')),0), not(items('Por_Cada_Campo')?['create'])), 'REVISAR', 'FALTANTE'))",
+                              "runAfter": {
+                                "Campo_Equivalente": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "Segun_Estado": {
+                              "type": "Switch",
+                              "expression": "@outputs('Estado_Campo')",
+                              "cases": {
+                                "Caso_FALTANTE": {
+                                  "case": "FALTANTE",
+                                  "actions": {
+                                    "Crear_Campo": {
+                                      "type": "If",
+                                      "expression": {
+                                        "and": [
+                                          {
+                                            "equals": [
+                                              "@variables('EscribirAhora')",
+                                              true
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      "actions": {
+                                        "Crear_Campo_HTTP": {
+                                          "type": "OpenApiConnection",
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "HttpRequest"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@variables('Sitio')",
+                                              "parameters/method": "POST",
+                                              "parameters/uri": "_api/web/lists(guid'@{body('GET_Lista')?['Id']}')/fields/createfieldasxml",
+                                              "parameters/headers": {
+                                                "Accept": "application/json;odata=verbose",
+                                                "Content-Type": "application/json;odata=verbose"
+                                              },
+                                              "parameters/body": "@{string(items('Por_Cada_Campo')?['createBody'])}"
+                                            },
+                                            "authentication": "@parameters('$authentication')",
+                                            "retryPolicy": {
+                                              "type": "exponential",
+                                              "count": 6,
+                                              "interval": "PT10S",
+                                              "minimumInterval": "PT5S",
+                                              "maximumInterval": "PT2M"
+                                            }
+                                          },
+                                          "runAfter": {}
+                                        },
+                                        "Crear_Campo_Reportar": {
+                                          "type": "AppendToArrayVariable",
+                                          "inputs": {
+                                            "name": "Reporte",
+                                            "value": {
+                                              "pasada": "@variables('Pasada')",
+                                              "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                              "objeto": "CAMPO",
+                                              "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                              "estado": "FALTANTE",
+                                              "accion": "CREAR",
+                                              "resultado": "@{if(and(greaterOrEquals(int(coalesce(outputs('Crear_Campo_HTTP')?['statusCode'],0)),200),less(int(coalesce(outputs('Crear_Campo_HTTP')?['statusCode'],0)),300)),'APLICADO','ERROR')}",
+                                              "detalle": "@{concat('HTTP ', string(outputs('Crear_Campo_HTTP')?['statusCode']), ' ', take(string(outputs('Crear_Campo_HTTP')?['body']), 800))}",
+                                              "fechaUtc": "@{utcNow()}"
+                                            }
+                                          },
+                                          "runAfter": {
+                                            "Crear_Campo_HTTP": [
+                                              "Succeeded",
+                                              "Failed",
+                                              "TimedOut"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "else": {
+                                        "actions": {
+                                          "Crear_Campo_Reportar_Pendiente": {
+                                            "type": "AppendToArrayVariable",
+                                            "inputs": {
+                                              "name": "Reporte",
+                                              "value": {
+                                                "pasada": "@variables('Pasada')",
+                                                "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                                "objeto": "CAMPO",
+                                                "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                                "estado": "FALTANTE",
+                                                "accion": "CREAR",
+                                                "resultado": "PENDIENTE",
+                                                "detalle": "@{concat('Se creará con SchemaXml: ', items('Por_Cada_Campo')?['createBody']?['parameters']?['SchemaXml'])}",
+                                                "fechaUtc": "@{utcNow()}"
+                                              }
+                                            },
+                                            "runAfter": {}
+                                          }
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  }
+                                },
+                                "Caso_AJUSTAR": {
+                                  "case": "AJUSTAR",
+                                  "actions": {
+                                    "Ajustar_Campo": {
+                                      "type": "If",
+                                      "expression": {
+                                        "and": [
+                                          {
+                                            "equals": [
+                                              "@variables('EscribirAhora')",
+                                              true
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      "actions": {
+                                        "Ajustar_Campo_HTTP": {
+                                          "type": "OpenApiConnection",
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "HttpRequest"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@variables('Sitio')",
+                                              "parameters/method": "POST",
+                                              "parameters/uri": "_api/web/lists(guid'@{body('GET_Lista')?['Id']}')/fields/getbyinternalnameortitle('@{items('Por_Cada_Campo')?['internalName']}')",
+                                              "parameters/headers": {
+                                                "Accept": "application/json;odata=verbose",
+                                                "Content-Type": "application/json;odata=verbose",
+                                                "X-HTTP-Method": "MERGE",
+                                                "IF-MATCH": "*"
+                                              },
+                                              "parameters/body": "@{string(items('Por_Cada_Campo')?['adjustBody'])}"
+                                            },
+                                            "authentication": "@parameters('$authentication')",
+                                            "retryPolicy": {
+                                              "type": "exponential",
+                                              "count": 6,
+                                              "interval": "PT10S",
+                                              "minimumInterval": "PT5S",
+                                              "maximumInterval": "PT2M"
+                                            }
+                                          },
+                                          "runAfter": {}
+                                        },
+                                        "Ajustar_Campo_Reportar": {
+                                          "type": "AppendToArrayVariable",
+                                          "inputs": {
+                                            "name": "Reporte",
+                                            "value": {
+                                              "pasada": "@variables('Pasada')",
+                                              "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                              "objeto": "INDICE_UNICIDAD",
+                                              "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                              "estado": "PENDIENTE_INDICE_O_UNICIDAD",
+                                              "accion": "ACTUALIZAR",
+                                              "resultado": "@{if(and(greaterOrEquals(int(coalesce(outputs('Ajustar_Campo_HTTP')?['statusCode'],0)),200),less(int(coalesce(outputs('Ajustar_Campo_HTTP')?['statusCode'],0)),300)),'APLICADO','ERROR')}",
+                                              "detalle": "@{concat('HTTP ', string(outputs('Ajustar_Campo_HTTP')?['statusCode']), ' ', take(string(outputs('Ajustar_Campo_HTTP')?['body']), 800))}",
+                                              "fechaUtc": "@{utcNow()}"
+                                            }
+                                          },
+                                          "runAfter": {
+                                            "Ajustar_Campo_HTTP": [
+                                              "Succeeded",
+                                              "Failed",
+                                              "TimedOut"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "else": {
+                                        "actions": {
+                                          "Ajustar_Campo_Reportar_Pendiente": {
+                                            "type": "AppendToArrayVariable",
+                                            "inputs": {
+                                              "name": "Reporte",
+                                              "value": {
+                                                "pasada": "@variables('Pasada')",
+                                                "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                                "objeto": "INDICE_UNICIDAD",
+                                                "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                                "estado": "PENDIENTE_INDICE_O_UNICIDAD",
+                                                "accion": "ACTUALIZAR",
+                                                "resultado": "PENDIENTE",
+                                                "detalle": "@{concat('Actual Indexed=', string(first(body('Campo_Por_Nombre'))?['Indexed']), ', EnforceUniqueValues=', string(first(body('Campo_Por_Nombre'))?['EnforceUniqueValues']), '. Objetivo indexed=', string(items('Por_Cada_Campo')?['indexed']), ', unique=', string(items('Por_Cada_Campo')?['unique']))}",
+                                                "fechaUtc": "@{utcNow()}"
+                                              }
+                                            },
+                                            "runAfter": {}
+                                          }
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  }
+                                },
+                                "Caso_OK": {
+                                  "case": "OK",
+                                  "actions": {
+                                    "Reportar_Campo_OK": {
+                                      "type": "AppendToArrayVariable",
+                                      "inputs": {
+                                        "name": "Reporte",
+                                        "value": {
+                                          "pasada": "@variables('Pasada')",
+                                          "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                          "objeto": "CAMPO",
+                                          "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                          "estado": "@{if(and(not(equals(items('Por_Cada_Campo')?['required'], null)), not(equals(items('Por_Cada_Campo')?['required'], first(body('Campo_Por_Nombre'))?['Required']))), 'REQUERIDO_DIFIERE', 'EXISTE')}",
+                                          "accion": "NINGUNA",
+                                          "resultado": "@{if(and(not(equals(items('Por_Cada_Campo')?['required'], null)), not(equals(items('Por_Cada_Campo')?['required'], first(body('Campo_Por_Nombre'))?['Required']))), 'ADVERTENCIA', 'OK')}",
+                                          "detalle": "@{concat('Tipo=', first(body('Campo_Por_Nombre'))?['TypeAsString'], '; Required=', string(first(body('Campo_Por_Nombre'))?['Required']), '; Indexed=', string(first(body('Campo_Por_Nombre'))?['Indexed']), '; Unique=', string(first(body('Campo_Por_Nombre'))?['EnforceUniqueValues']))}",
+                                          "fechaUtc": "@{utcNow()}"
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  }
+                                }
+                              },
+                              "default": {
+                                "actions": {
+                                  "Reportar_Campo_Revisar": {
+                                    "type": "AppendToArrayVariable",
+                                    "inputs": {
+                                      "name": "Reporte",
+                                      "value": {
+                                        "pasada": "@variables('Pasada')",
+                                        "lista": "@{items('Por_Cada_Lista')?['title']}",
+                                        "objeto": "CAMPO",
+                                        "nombre": "@{items('Por_Cada_Campo')?['internalName']}",
+                                        "estado": "INCOMPATIBLE_O_EQUIVALENTE",
+                                        "accion": "REVISAR",
+                                        "resultado": "REVISAR",
+                                        "detalle": "@{take(concat('Tipos aceptados: ', join(items('Por_Cada_Campo')?['compatibleTypes'], '/'), if(items('Por_Cada_Campo')?['create'], '', ' (columna existente, no se crea)'), '. Por nombre: ', string(body('Campo_Por_Nombre')), '. Equivalentes por título: ', string(body('Campo_Equivalente'))), 1500)}",
+                                        "fechaUtc": "@{utcNow()}"
+                                      }
+                                    },
+                                    "runAfter": {}
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Estado_Campo": [
+                                  "Succeeded"
+                                ]
+                              }
+                            }
+                          },
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          },
+                          "runAfter": {
+                            "GET_Campos": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Si_Falta_Lista": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "runAfter": {
+                    "GET_Listas": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Validar_Modo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "CATCH": {
+          "type": "Scope",
+          "runAfter": {
+            "TRY": [
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Errores_TRY": {
+              "type": "Query",
+              "inputs": {
+                "from": "@result('TRY')",
+                "where": "@not(equals(item()?['status'], 'Succeeded'))"
+              },
+              "runAfter": {}
+            },
+            "Reportar_Error_General": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "Reporte",
+                "value": {
+                  "pasada": "@variables('Pasada')",
+                  "lista": "",
+                  "objeto": "FLUJO",
+                  "nombre": "TRY",
+                  "estado": "FALLA_NO_CONTROLADA",
+                  "accion": "NINGUNA",
+                  "resultado": "ERROR",
+                  "detalle": "@{take(string(body('Errores_TRY')), 3000)}",
+                  "fechaUtc": "@{utcNow()}"
+                }
+              },
+              "runAfter": {
+                "Errores_TRY": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        },
+        "FINALLY": {
+          "type": "Scope",
+          "runAfter": {
+            "CATCH": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Filtrar_Errores": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@equals(item()?['resultado'], 'ERROR')"
+              },
+              "runAfter": {}
+            },
+            "Filtrar_Pendientes_Tras_Aplicar": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@and(equals(item()?['resultado'], 'PENDIENTE'), equals(item()?['pasada'], 2))"
+              },
+              "runAfter": {
+                "Filtrar_Errores": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Filtrar_Pendientes_Plan": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@and(equals(item()?['resultado'], 'PENDIENTE'), equals(item()?['pasada'], 1))"
+              },
+              "runAfter": {
+                "Filtrar_Pendientes_Tras_Aplicar": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Filtrar_Aplicados": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@equals(item()?['resultado'], 'APLICADO')"
+              },
+              "runAfter": {
+                "Filtrar_Pendientes_Plan": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Filtrar_Revisar": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@and(equals(item()?['resultado'], 'REVISAR'), equals(item()?['pasada'], variables('Pasada')))"
+              },
+              "runAfter": {
+                "Filtrar_Aplicados": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Filtrar_Advertencias": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Reporte')",
+                "where": "@and(equals(item()?['resultado'], 'ADVERTENCIA'), equals(item()?['pasada'], variables('Pasada')))"
+              },
+              "runAfter": {
+                "Filtrar_Revisar": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Resumen": {
+              "type": "Compose",
+              "inputs": {
+                "modo": "@variables('Modo')",
+                "escrituraAutorizada": "@variables('PuedeEscribir')",
+                "sitio": "@variables('Sitio')",
+                "versionEsquema": "@outputs('Esquema')?['schemaVersion']",
+                "fechaUtc": "@{utcNow()}",
+                "pasadas": "@variables('Pasada')",
+                "errores": "@length(body('Filtrar_Errores'))",
+                "aplicados": "@length(body('Filtrar_Aplicados'))",
+                "pendientesPlan": "@length(body('Filtrar_Pendientes_Plan'))",
+                "pendientesTrasAplicar": "@length(body('Filtrar_Pendientes_Tras_Aplicar'))",
+                "revisionRequerida": "@length(body('Filtrar_Revisar'))",
+                "advertencias": "@length(body('Filtrar_Advertencias'))",
+                "estadoFinal": "@if(or(greater(length(body('Filtrar_Errores')),0), greater(length(body('Filtrar_Pendientes_Tras_Aplicar')),0)), 'FALLIDO', if(greater(length(body('Filtrar_Revisar')),0), 'REVISION_REQUERIDA', if(greater(length(body('Filtrar_Aplicados')),0), 'APLICADO', if(greater(length(body('Filtrar_Pendientes_Plan')),0), 'CAMBIOS_PENDIENTES', 'SIN_CAMBIOS'))))"
+              },
+              "runAfter": {
+                "Filtrar_Advertencias": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Reporte_Final": {
+              "type": "Compose",
+              "inputs": {
+                "resumen": "@outputs('Resumen')",
+                "detalle": "@variables('Reporte')"
+              },
+              "runAfter": {
+                "Resumen": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Si_Fallo": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@equals(outputs('Resumen')?['estadoFinal'], 'FALLIDO')",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Terminar_Fallido": {
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "APROVISIONAMIENTO_FALLIDO",
+                      "message": "@{concat('Errores: ', string(outputs('Resumen')?['errores']), '; pendientes tras aplicar: ', string(outputs('Resumen')?['pendientesTrasAplicar']), '. Ver Reporte_Final.')}"
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Reporte_Final": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    }
+  }
+}

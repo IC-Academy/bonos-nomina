@@ -1,0 +1,234 @@
+{
+  "$comment": "Esquema objetivo de SharePoint para la plataforma de Bonos de Nómina. Fuente única de verdad: tools/build.py genera field-definitions.json y flow/flow-config.json a partir de este archivo. No contiene datos reales.",
+  "schemaVersion": "1.0.0",
+  "site": "https://interconsecurity.sharepoint.com/sites/Desarrollo",
+  "listPrefix": "Bonos_",
+  "defaults": {
+    "versioning": { "enabled": true, "majorVersionLimit": 50 },
+    "textMaxLength": 255,
+    "currencyLcid": 2058,
+    "noteLines": 6
+  },
+  "fieldTypes": {
+    "Text": "Texto de una línea (255).",
+    "Note": "Texto multilínea, sin formato enriquecido.",
+    "Integer": "Número con 0 decimales (SharePoint lo guarda como Number).",
+    "Currency": "Moneda MXN (LCID 2058), 2 decimales.",
+    "Boolean": "Sí/No.",
+    "Date": "Fecha sin hora.",
+    "DateTime": "Fecha y hora.",
+    "Choice": "Elección única, sin valores libres.",
+    "User": "Persona (sólo personas, no grupos).",
+    "URL": "Hipervínculo."
+  },
+  "lists": [
+    {
+      "title": "Bonos_Usuarios",
+      "template": "GenericList",
+      "description": "Usuarios autorizados de la plataforma de bonos y su rol.",
+      "existing": true,
+      "fields": [
+        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Campo nativo. El backend escribe el EntraObjectID." },
+        { "name": "Nombre", "type": "Text" },
+        { "name": "Correo", "type": "Text", "indexed": true, "comment": "Informativo y de búsqueda. No identifica al usuario: el correo/UPN puede cambiar." },
+        { "name": "EntraObjectID", "type": "Text", "indexed": true, "required": true, "unique": true, "comment": "Identidad corporativa inequívoca (oid del token de Entra ID). El backend autoriza por este valor, nunca por nombre o correo." },
+        { "name": "Rol", "type": "Choice", "required": true, "indexed": true, "choices": ["Super Admin", "Admin", "Usuario"], "default": "Usuario" },
+        { "name": "Activo", "type": "Boolean", "default": true },
+        { "name": "UltimoAcceso", "type": "DateTime" }
+      ]
+    },
+    {
+      "title": "Bonos_Periodos",
+      "template": "GenericList",
+      "description": "Periodos de nómina y su estado en el flujo de bonos.",
+      "existing": true,
+      "fields": [
+        { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "Anio", "type": "Integer", "required": true },
+        { "name": "NumeroPeriodo", "type": "Integer", "required": true },
+        { "name": "TipoNomina", "type": "Choice", "required": true, "choices": ["SEM II", "QNA", "IC ADMIN", "RECLAMOS"] },
+        { "name": "FechaInicio", "type": "Date" },
+        { "name": "FechaFin", "type": "Date" },
+        { "name": "FechaLimite", "type": "DateTime" },
+        { "name": "Estatus", "type": "Choice", "required": true, "indexed": true, "choices": ["CREADO", "CAPTURA", "ENTREGADO", "VALIDACION", "VALIDACION_CERRADA", "LAYOUT_GENERADO", "CONCILIADO", "CERRADO_DEFINITIVO"], "default": "CREADO" },
+        { "name": "VersionPeriodo", "type": "Integer", "default": 1 },
+        { "name": "FechaEntrega", "type": "DateTime" },
+        { "name": "FechaCierre", "type": "DateTime" }
+      ]
+    },
+    {
+      "title": "Bonos_Conceptos",
+      "template": "GenericList",
+      "description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
+      "existing": true,
+      "auditItemsSelect": "Id,Title,NombreConcepto,DescripcionHuman,Activo",
+      "fields": [
+        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Identificador del concepto: contiene el código candidato HUMAN. No se modifica." },
+        { "name": "NombreConcepto", "type": "Any", "existingOnly": true },
+        { "name": "FamiliaBono", "type": "Any", "existingOnly": true },
+        { "name": "DescripcionHuman", "type": "Any", "existingOnly": true },
+        { "name": "TipoProcesoAplicable", "type": "Any", "existingOnly": true },
+        { "name": "Activo", "type": "Any", "existingOnly": true },
+        { "name": "RequiereSoporte", "type": "Any", "existingOnly": true },
+        { "name": "PermiteParcialidad", "type": "Any", "existingOnly": true },
+        { "name": "Observaciones", "type": "Any", "existingOnly": true },
+        { "name": "HomologadoHuman", "type": "Boolean", "default": false, "comment": "Bloqueo de exportación: el backend sólo exporta conceptos con valor Sí. Los registros existentes quedan vacíos (= no homologado) hasta confirmación oficial; el flujo no escribe registros." }
+      ]
+    },
+    {
+      "title": "Bonos_Movimientos",
+      "template": "GenericList",
+      "description": "Movimientos de bono por empleado y periodo.",
+      "existing": true,
+      "fields": [
+        { "name": "MovimientoID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "LlaveOrigen", "type": "Text", "required": true, "indexed": true, "unique": true, "comment": "Idempotencia técnica de ingestión. Determinista en backend: SHA-256 de PeriodoID + hash SHA-256 del contenido del archivo + número de fila. Recargar el mismo archivo no duplica." },
+        { "name": "LlaveNegocio", "type": "Text", "indexed": true, "comment": "Duplicidad de negocio entre archivos distintos: PeriodoID + NumeroEmpleado + ConceptoID + ClienteID + InstalacionID normalizados. No es única: el backend detecta coincidencias y registra una validación (no descarta en silencio)." },
+        { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "NumeroEmpleado", "type": "Text", "indexed": true },
+        { "name": "NombreEmpleado", "type": "Text" },
+        { "name": "ConceptoID", "type": "Text", "indexed": true },
+        { "name": "ClienteID", "type": "Text" },
+        { "name": "Cliente", "type": "Text" },
+        { "name": "InstalacionID", "type": "Text" },
+        { "name": "Instalacion", "type": "Text" },
+        { "name": "ImporteSolicitado", "type": "Currency" },
+        { "name": "ImporteCalculado", "type": "Currency" },
+        { "name": "ImporteAutorizado", "type": "Currency" },
+        { "name": "Diferencia", "type": "Currency" },
+        { "name": "Estatus", "type": "Choice", "indexed": true, "choices": ["CAPTURADO", "CUMPLE", "REVISION", "FALTA_EVIDENCIA", "APROBADO", "RECHAZADO", "EXPORTADO", "CANCELADO"], "default": "CAPTURADO", "comment": "Propuesta alineada con BonusStatus del frontend (PR #2)." },
+        { "name": "Origen", "type": "Choice", "choices": ["CARGA_ARCHIVO", "CAPTURA_MANUAL", "SHAREPOINT", "CORREO"], "comment": "Propuesta." },
+        { "name": "TieneSoporte", "type": "Boolean", "default": false },
+        { "name": "EsExcepcion", "type": "Boolean", "default": false },
+        { "name": "Justificacion", "type": "Note" },
+        { "name": "VersionPeriodo", "type": "Integer", "default": 1 },
+        { "name": "CapturadoPor", "type": "User" },
+        { "name": "AutorizadoPor", "type": "User" },
+        { "name": "FechaAutorizacion", "type": "DateTime" },
+        { "name": "ExportacionID", "type": "Text", "indexed": true }
+      ]
+    },
+    {
+      "title": "Bonos_Autorizaciones",
+      "template": "GenericList",
+      "description": "Autorizaciones y excepciones sobre movimientos.",
+      "existing": true,
+      "fields": [
+        { "name": "AutorizacionID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "MovimientoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "TipoAutorizacion", "type": "Choice", "choices": ["NORMAL", "EXCEPCION", "AJUSTE", "REAPERTURA"], "comment": "Propuesta." },
+        { "name": "Estatus", "type": "Choice", "indexed": true, "choices": ["PENDIENTE", "APROBADA", "RECHAZADA", "CANCELADA"], "default": "PENDIENTE", "comment": "Propuesta." },
+        { "name": "ImporteAutorizado", "type": "Currency" },
+        { "name": "SolicitadoPor", "type": "User" },
+        { "name": "AutorizadoPor", "type": "User" },
+        { "name": "FechaAutorizacion", "type": "DateTime" },
+        { "name": "Justificacion", "type": "Note" },
+        { "name": "VersionPeriodo", "type": "Integer", "default": 1 }
+      ]
+    },
+    {
+      "title": "Bonos_Bitacora",
+      "template": "GenericList",
+      "description": "Bitácora de auditoría. Sólo escritura por el backend; usuarios normales sólo lectura (permisos a revisar manualmente).",
+      "existing": true,
+      "fields": [
+        { "name": "EventoID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "FechaEvento", "type": "DateTime", "required": true, "indexed": true },
+        { "name": "Usuario", "type": "User" },
+        { "name": "Accion", "type": "Text", "required": true },
+        { "name": "Entidad", "type": "Text" },
+        { "name": "RegistroID", "type": "Text", "indexed": true },
+        { "name": "PeriodoID", "type": "Text", "indexed": true },
+        { "name": "ValorAnterior", "type": "Note" },
+        { "name": "ValorNuevo", "type": "Note" },
+        { "name": "Justificacion", "type": "Note" },
+        { "name": "Resultado", "type": "Choice", "choices": ["EXITO", "ERROR", "RECHAZADO"], "comment": "Propuesta." }
+      ]
+    },
+    {
+      "title": "Bonos_Matriz",
+      "template": "GenericList",
+      "description": "Matriz de reglas de bono por concepto, cliente e instalación.",
+      "existing": false,
+      "fields": [
+        { "name": "ReglaID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "ConceptoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "ClienteID", "type": "Text", "indexed": true },
+        { "name": "InstalacionID", "type": "Text" },
+        { "name": "TipoImporte", "type": "Choice", "choices": ["NETO", "BRUTO"] },
+        { "name": "Importe", "type": "Currency" },
+        { "name": "Periodicidad", "type": "Choice", "choices": ["SEMANAL", "QUINCENAL", "MENSUAL", "POR_EVENTO", "UNICA"], "comment": "Propuesta." },
+        { "name": "RequiereAsistencia", "type": "Boolean", "default": false },
+        { "name": "RequiereSoporte", "type": "Boolean", "default": false },
+        { "name": "PermiteParcialidad", "type": "Boolean", "default": false },
+        { "name": "FechaVigenciaInicio", "type": "Date" },
+        { "name": "FechaVigenciaFin", "type": "Date" },
+        { "name": "VersionMatriz", "type": "Integer", "default": 1 },
+        { "name": "Activo", "type": "Boolean", "default": true, "indexed": true },
+        { "name": "AutorizadoPor", "type": "User" }
+      ]
+    },
+    {
+      "title": "Bonos_Validaciones",
+      "template": "GenericList",
+      "description": "Resultados del motor de validaciones por movimiento.",
+      "existing": false,
+      "fields": [
+        { "name": "ValidacionID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "MovimientoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "CodigoRegla", "type": "Text" },
+        { "name": "Resultado", "type": "Choice", "indexed": true, "choices": ["VALIDO", "ADVERTENCIA", "ERROR", "EXCEPCION"] },
+        { "name": "EsBloqueante", "type": "Boolean", "default": false },
+        { "name": "ValorEsperado", "type": "Text" },
+        { "name": "ValorEncontrado", "type": "Text" },
+        { "name": "Detalle", "type": "Note" },
+        { "name": "Fuente", "type": "Text" },
+        { "name": "FechaValidacion", "type": "DateTime" },
+        { "name": "VersionRegla", "type": "Text" }
+      ]
+    },
+    {
+      "title": "Bonos_Exportaciones",
+      "template": "GenericList",
+      "description": "Exportaciones de layout HUMAN generadas por periodo.",
+      "existing": false,
+      "fields": [
+        { "name": "ExportacionID", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true },
+        { "name": "LoteHuman", "type": "Text" },
+        { "name": "VersionPeriodo", "type": "Integer", "default": 1 },
+        { "name": "TotalMovimientos", "type": "Integer" },
+        { "name": "ImporteTotal", "type": "Currency" },
+        { "name": "NombreArchivo", "type": "Text" },
+        { "name": "ArchivoURL", "type": "URL" },
+        { "name": "HashSHA256", "type": "Text", "indexed": true },
+        { "name": "LlaveIdempotencia", "type": "Text", "required": true, "indexed": true, "unique": true, "comment": "Determinista: PeriodoID|LoteHuman|VersionPeriodo. La unicidad impide que dos solicitudes distintas generen la misma exportación." },
+        { "name": "GeneradoPor", "type": "User" },
+        { "name": "FechaGeneracion", "type": "DateTime" },
+        { "name": "Estatus", "type": "Choice", "indexed": true, "choices": ["EN_PROCESO", "GENERADO", "ENVIADO", "CONCILIADO", "ERROR", "ANULADO"], "default": "EN_PROCESO", "comment": "EN_PROCESO al reservar la llave; GENERADO al terminar; ERROR si falla (se reintenta sobre el mismo registro). Ver provisioning-spec §6." }
+      ]
+    },
+    {
+      "title": "Bonos_Soportes",
+      "template": "DocumentLibrary",
+      "description": "Biblioteca de soportes documentales. Carpetas por periodo las crea el backend al abrir un periodo real.",
+      "existing": true,
+      "fields": [
+        { "name": "PeriodoID", "type": "Text", "indexed": true },
+        { "name": "MovimientoID", "type": "Text", "indexed": true },
+        { "name": "NumeroEmpleado", "type": "Text", "indexed": true },
+        { "name": "TipoDocumento", "type": "Choice", "choices": ["ORIGINAL", "EVIDENCIA", "AUTORIZACION", "EXPORTACION_HUMAN", "OTRO"] },
+        { "name": "VersionPeriodo", "type": "Integer" },
+        { "name": "Origen", "type": "Text" },
+        { "name": "HashSHA256", "type": "Text", "indexed": true }
+      ]
+    }
+  ],
+  "documentFolders": {
+    "pattern": "Bonos_Soportes/{Anio}/{TipoNomina}/{NumeroPeriodo}/{Subcarpeta}",
+    "subfolders": ["Originales", "Evidencias", "Autorizaciones", "Exportaciones_HUMAN"],
+    "createdBy": "backend, al crear un periodo real. El flujo de aprovisionamiento NO crea carpetas."
+  }
+}

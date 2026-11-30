@@ -1,0 +1,581 @@
+{
+ "$comment": "Estado FICTICIO del sitio para pruebas locales. Refleja lo reportado (7 estructuras Bonos_ existentes, 3 faltantes, 4 conceptos). Tipos de Bonos_Conceptos supuestos; la auditoría real los confirmará. Sin datos reales.",
+ "lists": [
+  {
+   "Title": "Bonos_Usuarios",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Periodos",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Movimientos",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Autorizaciones",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Bitacora",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Conceptos",
+   "BaseTemplate": 100,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 50,
+   "ItemCount": 4,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "NombreConcepto",
+     "InternalName": "NombreConcepto",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "FamiliaBono",
+     "InternalName": "FamiliaBono",
+     "TypeAsString": "Choice",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "DescripcionHuman",
+     "InternalName": "DescripcionHuman",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "TipoProcesoAplicable",
+     "InternalName": "TipoProcesoAplicable",
+     "TypeAsString": "MultiChoice",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Activo",
+     "InternalName": "Activo",
+     "TypeAsString": "Boolean",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "RequiereSoporte",
+     "InternalName": "RequiereSoporte",
+     "TypeAsString": "Boolean",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "PermiteParcialidad",
+     "InternalName": "PermiteParcialidad",
+     "TypeAsString": "Boolean",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Observaciones",
+     "InternalName": "Observaciones",
+     "TypeAsString": "Note",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "Bonos_Soportes",
+   "BaseTemplate": 101,
+   "EnableVersioning": true,
+   "MajorVersionLimit": 500,
+   "ItemCount": 0,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  },
+  {
+   "Title": "OtroProyecto_Lista",
+   "BaseTemplate": 100,
+   "EnableVersioning": false,
+   "MajorVersionLimit": 0,
+   "ItemCount": 12,
+   "fields": [
+    {
+     "Title": "Título",
+     "InternalName": "Title",
+     "TypeAsString": "Text",
+     "Required": true,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Id",
+     "InternalName": "ID",
+     "TypeAsString": "Counter",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Creado",
+     "InternalName": "Created",
+     "TypeAsString": "DateTime",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "LinkFilename",
+     "TypeAsString": "Computed",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Nombre",
+     "InternalName": "FileLeafRef",
+     "TypeAsString": "File",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": true
+    },
+    {
+     "Title": "Versión",
+     "InternalName": "_UIVersionString",
+     "TypeAsString": "Text",
+     "Required": false,
+     "Indexed": false,
+     "EnforceUniqueValues": false,
+     "Hidden": false
+    }
+   ]
+  }
+ ]
+}

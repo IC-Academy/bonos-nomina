@@ -1,0 +1,1539 @@
+{
+  "$comment": "GENERADO por tools/build.py desde schema.json. No editar.",
+  "schemaVersion": "1.0.0",
+  "lists": [
+    {
+      "title": "Bonos_Usuarios",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "Title",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "Nombre",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Nombre\" StaticName=\"Nombre\" DisplayName=\"Nombre\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Correo",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "EntraObjectID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Rol",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Rol\" StaticName=\"Rol\" DisplayName=\"Rol\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>Super Admin</CHOICE><CHOICE>Admin</CHOICE><CHOICE>Usuario</CHOICE></CHOICES><Default>Usuario</Default></Field>"
+        },
+        {
+          "internalName": "Activo",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"Activo\" StaticName=\"Activo\" DisplayName=\"Activo\" Required=\"FALSE\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "UltimoAcceso",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"UltimoAcceso\" StaticName=\"UltimoAcceso\" DisplayName=\"UltimoAcceso\" Required=\"FALSE\" Format=\"DateTime\" />"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Periodos",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Anio",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": true,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"Anio\" StaticName=\"Anio\" DisplayName=\"Anio\" Required=\"TRUE\" Decimals=\"0\" />"
+        },
+        {
+          "internalName": "NumeroPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": true,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"NumeroPeriodo\" StaticName=\"NumeroPeriodo\" DisplayName=\"NumeroPeriodo\" Required=\"TRUE\" Decimals=\"0\" />"
+        },
+        {
+          "internalName": "TipoNomina",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": true,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"TipoNomina\" StaticName=\"TipoNomina\" DisplayName=\"TipoNomina\" Required=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>SEM II</CHOICE><CHOICE>QNA</CHOICE><CHOICE>IC ADMIN</CHOICE><CHOICE>RECLAMOS</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "FechaInicio",
+          "logicalType": "Date",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaInicio\" StaticName=\"FechaInicio\" DisplayName=\"FechaInicio\" Required=\"FALSE\" Format=\"DateOnly\" />"
+        },
+        {
+          "internalName": "FechaFin",
+          "logicalType": "Date",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaFin\" StaticName=\"FechaFin\" DisplayName=\"FechaFin\" Required=\"FALSE\" Format=\"DateOnly\" />"
+        },
+        {
+          "internalName": "FechaLimite",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaLimite\" StaticName=\"FechaLimite\" DisplayName=\"FechaLimite\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "Estatus",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CREADO</CHOICE><CHOICE>CAPTURA</CHOICE><CHOICE>ENTREGADO</CHOICE><CHOICE>VALIDACION</CHOICE><CHOICE>VALIDACION_CERRADA</CHOICE><CHOICE>LAYOUT_GENERADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>CERRADO_DEFINITIVO</CHOICE></CHOICES><Default>CREADO</Default></Field>"
+        },
+        {
+          "internalName": "VersionPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "FechaEntrega",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaEntrega\" StaticName=\"FechaEntrega\" DisplayName=\"FechaEntrega\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "FechaCierre",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaCierre\" StaticName=\"FechaCierre\" DisplayName=\"FechaCierre\" Required=\"FALSE\" Format=\"DateTime\" />"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Conceptos",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "Title",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "NombreConcepto",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "FamiliaBono",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "DescripcionHuman",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "TipoProcesoAplicable",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "Activo",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "RequiereSoporte",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "PermiteParcialidad",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "Observaciones",
+          "logicalType": "Any",
+          "compatibleTypes": [
+            "*"
+          ],
+          "required": null,
+          "indexed": false,
+          "unique": false,
+          "create": false,
+          "schemaXml": null
+        },
+        {
+          "internalName": "HomologadoHuman",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"HomologadoHuman\" StaticName=\"HomologadoHuman\" DisplayName=\"HomologadoHuman\" Required=\"FALSE\"><Default>0</Default></Field>"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Movimientos",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "MovimientoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "LlaveOrigen",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"LlaveOrigen\" StaticName=\"LlaveOrigen\" DisplayName=\"LlaveOrigen\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "LlaveNegocio",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"LlaveNegocio\" StaticName=\"LlaveNegocio\" DisplayName=\"LlaveNegocio\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "NumeroEmpleado",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"NumeroEmpleado\" StaticName=\"NumeroEmpleado\" DisplayName=\"NumeroEmpleado\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "NombreEmpleado",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"NombreEmpleado\" StaticName=\"NombreEmpleado\" DisplayName=\"NombreEmpleado\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ConceptoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ConceptoID\" StaticName=\"ConceptoID\" DisplayName=\"ConceptoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ClienteID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ClienteID\" StaticName=\"ClienteID\" DisplayName=\"ClienteID\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Cliente",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Cliente\" StaticName=\"Cliente\" DisplayName=\"Cliente\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "InstalacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"InstalacionID\" StaticName=\"InstalacionID\" DisplayName=\"InstalacionID\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Instalacion",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Instalacion\" StaticName=\"Instalacion\" DisplayName=\"Instalacion\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ImporteSolicitado",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"ImporteSolicitado\" StaticName=\"ImporteSolicitado\" DisplayName=\"ImporteSolicitado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "ImporteCalculado",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"ImporteCalculado\" StaticName=\"ImporteCalculado\" DisplayName=\"ImporteCalculado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "ImporteAutorizado",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"ImporteAutorizado\" StaticName=\"ImporteAutorizado\" DisplayName=\"ImporteAutorizado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "Diferencia",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"Diferencia\" StaticName=\"Diferencia\" DisplayName=\"Diferencia\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "Estatus",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CAPTURADO</CHOICE><CHOICE>CUMPLE</CHOICE><CHOICE>REVISION</CHOICE><CHOICE>FALTA_EVIDENCIA</CHOICE><CHOICE>APROBADO</CHOICE><CHOICE>RECHAZADO</CHOICE><CHOICE>EXPORTADO</CHOICE><CHOICE>CANCELADO</CHOICE></CHOICES><Default>CAPTURADO</Default></Field>"
+        },
+        {
+          "internalName": "Origen",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Origen\" StaticName=\"Origen\" DisplayName=\"Origen\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>CARGA_ARCHIVO</CHOICE><CHOICE>CAPTURA_MANUAL</CHOICE><CHOICE>SHAREPOINT</CHOICE><CHOICE>CORREO</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "TieneSoporte",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"TieneSoporte\" StaticName=\"TieneSoporte\" DisplayName=\"TieneSoporte\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "EsExcepcion",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"EsExcepcion\" StaticName=\"EsExcepcion\" DisplayName=\"EsExcepcion\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "Justificacion",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "VersionPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "CapturadoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"CapturadoPor\" StaticName=\"CapturadoPor\" DisplayName=\"CapturadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "AutorizadoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "FechaAutorizacion",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaAutorizacion\" StaticName=\"FechaAutorizacion\" DisplayName=\"FechaAutorizacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "ExportacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ExportacionID\" StaticName=\"ExportacionID\" DisplayName=\"ExportacionID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Autorizaciones",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "AutorizacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"AutorizacionID\" StaticName=\"AutorizacionID\" DisplayName=\"AutorizacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "MovimientoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "TipoAutorizacion",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"TipoAutorizacion\" StaticName=\"TipoAutorizacion\" DisplayName=\"TipoAutorizacion\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>NORMAL</CHOICE><CHOICE>EXCEPCION</CHOICE><CHOICE>AJUSTE</CHOICE><CHOICE>REAPERTURA</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "Estatus",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>PENDIENTE</CHOICE><CHOICE>APROBADA</CHOICE><CHOICE>RECHAZADA</CHOICE><CHOICE>CANCELADA</CHOICE></CHOICES><Default>PENDIENTE</Default></Field>"
+        },
+        {
+          "internalName": "ImporteAutorizado",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"ImporteAutorizado\" StaticName=\"ImporteAutorizado\" DisplayName=\"ImporteAutorizado\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "SolicitadoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"SolicitadoPor\" StaticName=\"SolicitadoPor\" DisplayName=\"SolicitadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "AutorizadoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "FechaAutorizacion",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaAutorizacion\" StaticName=\"FechaAutorizacion\" DisplayName=\"FechaAutorizacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "Justificacion",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "VersionPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Bitacora",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "EventoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"EventoID\" StaticName=\"EventoID\" DisplayName=\"EventoID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "FechaEvento",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaEvento\" StaticName=\"FechaEvento\" DisplayName=\"FechaEvento\" Required=\"TRUE\" Indexed=\"TRUE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "Usuario",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"Usuario\" StaticName=\"Usuario\" DisplayName=\"Usuario\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "Accion",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Accion\" StaticName=\"Accion\" DisplayName=\"Accion\" Required=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Entidad",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Entidad\" StaticName=\"Entidad\" DisplayName=\"Entidad\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "RegistroID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"RegistroID\" StaticName=\"RegistroID\" DisplayName=\"RegistroID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ValorAnterior",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"ValorAnterior\" StaticName=\"ValorAnterior\" DisplayName=\"ValorAnterior\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "ValorNuevo",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"ValorNuevo\" StaticName=\"ValorNuevo\" DisplayName=\"ValorNuevo\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "Justificacion",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"Justificacion\" StaticName=\"Justificacion\" DisplayName=\"Justificacion\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "Resultado",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Resultado\" StaticName=\"Resultado\" DisplayName=\"Resultado\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EXITO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>RECHAZADO</CHOICE></CHOICES></Field>"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Matriz",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "ReglaID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ReglaID\" StaticName=\"ReglaID\" DisplayName=\"ReglaID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ConceptoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ConceptoID\" StaticName=\"ConceptoID\" DisplayName=\"ConceptoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ClienteID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ClienteID\" StaticName=\"ClienteID\" DisplayName=\"ClienteID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "InstalacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"InstalacionID\" StaticName=\"InstalacionID\" DisplayName=\"InstalacionID\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "TipoImporte",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"TipoImporte\" StaticName=\"TipoImporte\" DisplayName=\"TipoImporte\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>NETO</CHOICE><CHOICE>BRUTO</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "Importe",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"Importe\" StaticName=\"Importe\" DisplayName=\"Importe\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "Periodicidad",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Periodicidad\" StaticName=\"Periodicidad\" DisplayName=\"Periodicidad\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>SEMANAL</CHOICE><CHOICE>QUINCENAL</CHOICE><CHOICE>MENSUAL</CHOICE><CHOICE>POR_EVENTO</CHOICE><CHOICE>UNICA</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "RequiereAsistencia",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"RequiereAsistencia\" StaticName=\"RequiereAsistencia\" DisplayName=\"RequiereAsistencia\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "RequiereSoporte",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"RequiereSoporte\" StaticName=\"RequiereSoporte\" DisplayName=\"RequiereSoporte\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "PermiteParcialidad",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"PermiteParcialidad\" StaticName=\"PermiteParcialidad\" DisplayName=\"PermiteParcialidad\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "FechaVigenciaInicio",
+          "logicalType": "Date",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaVigenciaInicio\" StaticName=\"FechaVigenciaInicio\" DisplayName=\"FechaVigenciaInicio\" Required=\"FALSE\" Format=\"DateOnly\" />"
+        },
+        {
+          "internalName": "FechaVigenciaFin",
+          "logicalType": "Date",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaVigenciaFin\" StaticName=\"FechaVigenciaFin\" DisplayName=\"FechaVigenciaFin\" Required=\"FALSE\" Format=\"DateOnly\" />"
+        },
+        {
+          "internalName": "VersionMatriz",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionMatriz\" StaticName=\"VersionMatriz\" DisplayName=\"VersionMatriz\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "Activo",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"Activo\" StaticName=\"Activo\" DisplayName=\"Activo\" Required=\"FALSE\" Indexed=\"TRUE\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "AutorizadoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"AutorizadoPor\" StaticName=\"AutorizadoPor\" DisplayName=\"AutorizadoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Validaciones",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "ValidacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ValidacionID\" StaticName=\"ValidacionID\" DisplayName=\"ValidacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "MovimientoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "CodigoRegla",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"CodigoRegla\" StaticName=\"CodigoRegla\" DisplayName=\"CodigoRegla\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Resultado",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Resultado\" StaticName=\"Resultado\" DisplayName=\"Resultado\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>VALIDO</CHOICE><CHOICE>ADVERTENCIA</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>EXCEPCION</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "EsBloqueante",
+          "logicalType": "Boolean",
+          "compatibleTypes": [
+            "Boolean"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"EsBloqueante\" StaticName=\"EsBloqueante\" DisplayName=\"EsBloqueante\" Required=\"FALSE\"><Default>0</Default></Field>"
+        },
+        {
+          "internalName": "ValorEsperado",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ValorEsperado\" StaticName=\"ValorEsperado\" DisplayName=\"ValorEsperado\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ValorEncontrado",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ValorEncontrado\" StaticName=\"ValorEncontrado\" DisplayName=\"ValorEncontrado\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "Detalle",
+          "logicalType": "Note",
+          "compatibleTypes": [
+            "Note"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Note\" Name=\"Detalle\" StaticName=\"Detalle\" DisplayName=\"Detalle\" Required=\"FALSE\" NumLines=\"6\" RichText=\"FALSE\" AppendOnly=\"FALSE\" />"
+        },
+        {
+          "internalName": "Fuente",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Fuente\" StaticName=\"Fuente\" DisplayName=\"Fuente\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "FechaValidacion",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaValidacion\" StaticName=\"FechaValidacion\" DisplayName=\"FechaValidacion\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "VersionRegla",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"VersionRegla\" StaticName=\"VersionRegla\" DisplayName=\"VersionRegla\" Required=\"FALSE\" MaxLength=\"255\" />"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Exportaciones",
+      "baseTemplate": 100,
+      "fields": [
+        {
+          "internalName": "ExportacionID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"ExportacionID\" StaticName=\"ExportacionID\" DisplayName=\"ExportacionID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"TRUE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "LoteHuman",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"LoteHuman\" StaticName=\"LoteHuman\" DisplayName=\"LoteHuman\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "VersionPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\"><Default>1</Default></Field>"
+        },
+        {
+          "internalName": "TotalMovimientos",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"TotalMovimientos\" StaticName=\"TotalMovimientos\" DisplayName=\"TotalMovimientos\" Required=\"FALSE\" Decimals=\"0\" />"
+        },
+        {
+          "internalName": "ImporteTotal",
+          "logicalType": "Currency",
+          "compatibleTypes": [
+            "Currency"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Currency\" Name=\"ImporteTotal\" StaticName=\"ImporteTotal\" DisplayName=\"ImporteTotal\" Required=\"FALSE\" Decimals=\"2\" LCID=\"2058\" />"
+        },
+        {
+          "internalName": "NombreArchivo",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"NombreArchivo\" StaticName=\"NombreArchivo\" DisplayName=\"NombreArchivo\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "ArchivoURL",
+          "logicalType": "URL",
+          "compatibleTypes": [
+            "URL"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"URL\" Name=\"ArchivoURL\" StaticName=\"ArchivoURL\" DisplayName=\"ArchivoURL\" Required=\"FALSE\" Format=\"Hyperlink\" />"
+        },
+        {
+          "internalName": "HashSHA256",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"HashSHA256\" StaticName=\"HashSHA256\" DisplayName=\"HashSHA256\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "LlaveIdempotencia",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": true,
+          "indexed": true,
+          "unique": true,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"LlaveIdempotencia\" StaticName=\"LlaveIdempotencia\" DisplayName=\"LlaveIdempotencia\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "GeneradoPor",
+          "logicalType": "User",
+          "compatibleTypes": [
+            "User"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"User\" Name=\"GeneradoPor\" StaticName=\"GeneradoPor\" DisplayName=\"GeneradoPor\" Required=\"FALSE\" List=\"UserInfo\" ShowField=\"ImnName\" UserSelectionMode=\"PeopleOnly\" UserSelectionScope=\"0\" Mult=\"FALSE\" />"
+        },
+        {
+          "internalName": "FechaGeneracion",
+          "logicalType": "DateTime",
+          "compatibleTypes": [
+            "DateTime"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"DateTime\" Name=\"FechaGeneracion\" StaticName=\"FechaGeneracion\" DisplayName=\"FechaGeneracion\" Required=\"FALSE\" Format=\"DateTime\" />"
+        },
+        {
+          "internalName": "Estatus",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EN_PROCESO</CHOICE><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>EN_PROCESO</Default></Field>"
+        }
+      ]
+    },
+    {
+      "title": "Bonos_Soportes",
+      "baseTemplate": 101,
+      "fields": [
+        {
+          "internalName": "PeriodoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"PeriodoID\" StaticName=\"PeriodoID\" DisplayName=\"PeriodoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "MovimientoID",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"MovimientoID\" StaticName=\"MovimientoID\" DisplayName=\"MovimientoID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "NumeroEmpleado",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"NumeroEmpleado\" StaticName=\"NumeroEmpleado\" DisplayName=\"NumeroEmpleado\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "TipoDocumento",
+          "logicalType": "Choice",
+          "compatibleTypes": [
+            "Choice"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Choice\" Name=\"TipoDocumento\" StaticName=\"TipoDocumento\" DisplayName=\"TipoDocumento\" Required=\"FALSE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>ORIGINAL</CHOICE><CHOICE>EVIDENCIA</CHOICE><CHOICE>AUTORIZACION</CHOICE><CHOICE>EXPORTACION_HUMAN</CHOICE><CHOICE>OTRO</CHOICE></CHOICES></Field>"
+        },
+        {
+          "internalName": "VersionPeriodo",
+          "logicalType": "Integer",
+          "compatibleTypes": [
+            "Number",
+            "Integer"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Number\" Name=\"VersionPeriodo\" StaticName=\"VersionPeriodo\" DisplayName=\"VersionPeriodo\" Required=\"FALSE\" Decimals=\"0\" />"
+        },
+        {
+          "internalName": "Origen",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": false,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"Origen\" StaticName=\"Origen\" DisplayName=\"Origen\" Required=\"FALSE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "HashSHA256",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"HashSHA256\" StaticName=\"HashSHA256\" DisplayName=\"HashSHA256\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+        }
+      ]
+    }
+  ]
+}
