@@ -28,10 +28,10 @@
       "description": "Usuarios autorizados de la plataforma de bonos y su rol.",
       "existing": true,
       "fields": [
-        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Campo nativo. El backend debe escribir el correo o el ID de usuario." },
+        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Campo nativo. El backend escribe el EntraObjectID." },
         { "name": "Nombre", "type": "Text" },
-        { "name": "Correo", "type": "Text", "required": true, "indexed": true, "unique": true },
-        { "name": "EntraObjectID", "type": "Text", "indexed": true, "comment": "Sin unicidad: puede quedar vacío hasta que el backend resuelva la identidad." },
+        { "name": "Correo", "type": "Text", "indexed": true, "comment": "Informativo y de búsqueda. No identifica al usuario: el correo/UPN puede cambiar." },
+        { "name": "EntraObjectID", "type": "Text", "indexed": true, "required": true, "unique": true, "comment": "Identidad corporativa inequívoca (oid del token de Entra ID). El backend autoriza por este valor, nunca por nombre o correo." },
         { "name": "Rol", "type": "Choice", "required": true, "indexed": true, "choices": ["Super Admin", "Admin", "Usuario"], "default": "Usuario" },
         { "name": "Activo", "type": "Boolean", "default": true },
         { "name": "UltimoAcceso", "type": "DateTime" }
@@ -59,11 +59,11 @@
     {
       "title": "Bonos_Conceptos",
       "template": "GenericList",
-      "description": "Catálogo de conceptos de bono. Contiene 4 registros existentes que no se modifican.",
+      "description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
       "existing": true,
       "auditItemsSelect": "Id,Title,NombreConcepto,DescripcionHuman,Activo",
       "fields": [
-        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Verificar en la auditoría si contiene el código HUMAN (muestra de registros)." },
+        { "name": "Title", "type": "Text", "builtIn": true, "comment": "Identificador del concepto: contiene el código candidato HUMAN. No se modifica." },
         { "name": "NombreConcepto", "type": "Any", "existingOnly": true },
         { "name": "FamiliaBono", "type": "Any", "existingOnly": true },
         { "name": "DescripcionHuman", "type": "Any", "existingOnly": true },
@@ -72,7 +72,7 @@
         { "name": "RequiereSoporte", "type": "Any", "existingOnly": true },
         { "name": "PermiteParcialidad", "type": "Any", "existingOnly": true },
         { "name": "Observaciones", "type": "Any", "existingOnly": true },
-        { "name": "CodigoHuman", "type": "Text", "indexed": true, "comment": "Propuesto. Sin unicidad ni obligatorio hasta confirmar los códigos oficiales; se llena manualmente, nunca con valores inventados." }
+        { "name": "HomologadoHuman", "type": "Boolean", "default": false, "comment": "Bloqueo de exportación: el backend sólo exporta conceptos con valor Sí. Los registros existentes quedan vacíos (= no homologado) hasta confirmación oficial; el flujo no escribe registros." }
       ]
     },
     {
@@ -82,7 +82,8 @@
       "existing": true,
       "fields": [
         { "name": "MovimientoID", "type": "Text", "required": true, "indexed": true, "unique": true },
-        { "name": "LlaveOrigen", "type": "Text", "required": true, "indexed": true, "unique": true, "comment": "Idempotencia de ingestión: hash de (archivo origen + fila) o GUID en captura manual. Generada por el backend." },
+        { "name": "LlaveOrigen", "type": "Text", "required": true, "indexed": true, "unique": true, "comment": "Idempotencia técnica de ingestión. Determinista en backend: SHA-256 de PeriodoID + hash SHA-256 del contenido del archivo + número de fila. Recargar el mismo archivo no duplica." },
+        { "name": "LlaveNegocio", "type": "Text", "indexed": true, "comment": "Duplicidad de negocio entre archivos distintos: PeriodoID + NumeroEmpleado + ConceptoID + ClienteID + InstalacionID normalizados. No es única: el backend detecta coincidencias y registra una validación (no descarta en silencio)." },
         { "name": "PeriodoID", "type": "Text", "required": true, "indexed": true },
         { "name": "NumeroEmpleado", "type": "Text", "indexed": true },
         { "name": "NombreEmpleado", "type": "Text" },
@@ -203,10 +204,10 @@
         { "name": "NombreArchivo", "type": "Text" },
         { "name": "ArchivoURL", "type": "URL" },
         { "name": "HashSHA256", "type": "Text", "indexed": true },
-        { "name": "LlaveIdempotencia", "type": "Text", "required": true, "indexed": true, "unique": true },
+        { "name": "LlaveIdempotencia", "type": "Text", "required": true, "indexed": true, "unique": true, "comment": "Determinista: PeriodoID|LoteHuman|VersionPeriodo. La unicidad impide que dos solicitudes distintas generen la misma exportación." },
         { "name": "GeneradoPor", "type": "User" },
         { "name": "FechaGeneracion", "type": "DateTime" },
-        { "name": "Estatus", "type": "Choice", "indexed": true, "choices": ["GENERADO", "ENVIADO", "CONCILIADO", "ANULADO"], "default": "GENERADO", "comment": "Propuesta." }
+        { "name": "Estatus", "type": "Choice", "indexed": true, "choices": ["EN_PROCESO", "GENERADO", "ENVIADO", "CONCILIADO", "ERROR", "ANULADO"], "default": "EN_PROCESO", "comment": "EN_PROCESO al reservar la llave; GENERADO al terminar; ERROR si falla (se reintenta sobre el mismo registro). Ver provisioning-spec §6." }
       ]
     },
     {

@@ -24,9 +24,8 @@ Fuente: salida `Reporte_Final` de una ejecución en modo **AUDITAR**. No pegar e
 - [ ] `REQUERIDO_DIFIERE` (advertencia): sólo informativo. El flujo no cambia la obligatoriedad de columnas existentes.
 
 ## Conceptos y código HUMAN
-- [ ] En `MUESTRA_REGISTROS` de `Bonos_Conceptos`, ¿`Title` contiene el código oficial HUMAN?
-  - Sí: `CodigoHuman` puede retirarse del esquema antes de aplicar, o mantenerse y llenarse igual que `Title`.
-  - No: mantener `CodigoHuman` y llenarlo manualmente con los códigos oficiales. **No inventar códigos.**
+- [ ] En `MUESTRA_REGISTROS` de `Bonos_Conceptos`, confirmar que `Title` contiene el código candidato HUMAN de cada uno de los 4 registros. `Title` es el identificador; no se crea `CodigoHuman`.
+- [ ] `HomologadoHuman` aparece como `FALTANTE` (se creará vacía). Después de APLICAR, un responsable la marca en `Sí` sólo para los conceptos homologados oficialmente. El concepto pendiente de homologación queda sin marcar, y por lo tanto bloqueado para exportación. **No inventar códigos.**
 
 ## Decisión
 - [ ] Opciones de las columnas Choice marcadas como "Propuesta" confirmadas o ajustadas en `schema.json`.

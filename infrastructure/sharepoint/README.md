@@ -4,7 +4,7 @@ Aprovisionamiento idempotente de las listas `Bonos_*` del sitio Desarrollo con P
 
 | Archivo | Qué es |
 |---|---|
-| `schema.json` | Esquema objetivo: **única fuente de verdad** (10 estructuras, 121 columnas). |
+| `schema.json` | Esquema objetivo: **única fuente de verdad** (10 estructuras, 122 columnas). |
 | `field-definitions.json` | XML CAML generado de cada columna (createfieldasxml). |
 | `rest-requests.json` | Solicitudes REST completas: método, URI, encabezados, cuerpo y documentación oficial. |
 | `flow/flow-config.json` | Configuración que se pega en la acción `Esquema` del flujo. |

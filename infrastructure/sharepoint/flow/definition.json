@@ -272,23 +272,22 @@
                     "compatibleTypes": [
                       "Text"
                     ],
-                    "required": true,
+                    "required": false,
                     "indexed": true,
-                    "unique": true,
+                    "unique": false,
                     "createBody": {
                       "parameters": {
                         "__metadata": {
                           "type": "SP.XmlSchemaFieldCreationInformation"
                         },
-                        "SchemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
                       }
                     },
                     "adjustBody": {
                       "__metadata": {
                         "type": "SP.Field"
                       },
-                      "Indexed": true,
-                      "EnforceUniqueValues": true
+                      "Indexed": true
                     }
                   },
                   {
@@ -298,22 +297,23 @@
                     "compatibleTypes": [
                       "Text"
                     ],
-                    "required": false,
+                    "required": true,
                     "indexed": true,
-                    "unique": false,
+                    "unique": true,
                     "createBody": {
                       "parameters": {
                         "__metadata": {
                           "type": "SP.XmlSchemaFieldCreationInformation"
                         },
-                        "SchemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
                       }
                     },
                     "adjustBody": {
                       "__metadata": {
                         "type": "SP.Field"
                       },
-                      "Indexed": true
+                      "Indexed": true,
+                      "EnforceUniqueValues": true
                     }
                   },
                   {
@@ -662,7 +662,7 @@
               {
                 "title": "Bonos_Conceptos",
                 "baseTemplate": 100,
-                "description": "Catálogo de conceptos de bono. Contiene 4 registros existentes que no se modifican.",
+                "description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
                 "createBody": {
                   "__metadata": {
                     "type": "SP.List"
@@ -670,7 +670,7 @@
                   "AllowContentTypes": true,
                   "BaseTemplate": 100,
                   "ContentTypesEnabled": false,
-                  "Description": "Catálogo de conceptos de bono. Contiene 4 registros existentes que no se modifican.",
+                  "Description": "Catálogo de conceptos de bono. Title es el identificador (código candidato HUMAN). Los 4 registros existentes no se modifican.",
                   "Title": "Bonos_Conceptos"
                 },
                 "versioning": {
@@ -686,7 +686,7 @@
                 },
                 "auditItemsSelect": "Id,Title,NombreConcepto,DescripcionHuman,Activo",
                 "fieldNames": [
-                  "CodigoHuman"
+                  "HomologadoHuman"
                 ],
                 "fields": [
                   {
@@ -807,29 +807,24 @@
                     "adjustBody": null
                   },
                   {
-                    "internalName": "CodigoHuman",
-                    "displayName": "CodigoHuman",
+                    "internalName": "HomologadoHuman",
+                    "displayName": "HomologadoHuman",
                     "create": true,
                     "compatibleTypes": [
-                      "Text"
+                      "Boolean"
                     ],
                     "required": false,
-                    "indexed": true,
+                    "indexed": false,
                     "unique": false,
                     "createBody": {
                       "parameters": {
                         "__metadata": {
                           "type": "SP.XmlSchemaFieldCreationInformation"
                         },
-                        "SchemaXml": "<Field Type=\"Text\" Name=\"CodigoHuman\" StaticName=\"CodigoHuman\" DisplayName=\"CodigoHuman\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                        "SchemaXml": "<Field Type=\"Boolean\" Name=\"HomologadoHuman\" StaticName=\"HomologadoHuman\" DisplayName=\"HomologadoHuman\" Required=\"FALSE\"><Default>0</Default></Field>"
                       }
                     },
-                    "adjustBody": {
-                      "__metadata": {
-                        "type": "SP.Field"
-                      },
-                      "Indexed": true
-                    }
+                    "adjustBody": null
                   }
                 ]
               },
@@ -862,6 +857,7 @@
                 "fieldNames": [
                   "MovimientoID",
                   "LlaveOrigen",
+                  "LlaveNegocio",
                   "PeriodoID",
                   "NumeroEmpleado",
                   "NombreEmpleado",
@@ -936,6 +932,31 @@
                       },
                       "Indexed": true,
                       "EnforceUniqueValues": true
+                    }
+                  },
+                  {
+                    "internalName": "LlaveNegocio",
+                    "displayName": "LlaveNegocio",
+                    "create": true,
+                    "compatibleTypes": [
+                      "Text"
+                    ],
+                    "required": false,
+                    "indexed": true,
+                    "unique": false,
+                    "createBody": {
+                      "parameters": {
+                        "__metadata": {
+                          "type": "SP.XmlSchemaFieldCreationInformation"
+                        },
+                        "SchemaXml": "<Field Type=\"Text\" Name=\"LlaveNegocio\" StaticName=\"LlaveNegocio\" DisplayName=\"LlaveNegocio\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+                      }
+                    },
+                    "adjustBody": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "Indexed": true
                     }
                   },
                   {
@@ -2966,7 +2987,7 @@
                         "__metadata": {
                           "type": "SP.XmlSchemaFieldCreationInformation"
                         },
-                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>GENERADO</Default></Field>"
+                        "SchemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EN_PROCESO</CHOICE><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>EN_PROCESO</Default></Field>"
                       }
                     },
                     "adjustBody": {

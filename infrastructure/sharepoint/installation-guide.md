@@ -65,7 +65,7 @@ Si una ejecución se interrumpe, vuelve a ejecutar APLICAR. Sólo hará lo que f
 
 ```bash
 python3 infrastructure/sharepoint/tools/build.py --check                      # artefactos al día con schema.json
-python3 -m unittest discover -s infrastructure/sharepoint/tools -v            # 23 pruebas
+python3 -m unittest discover -s infrastructure/sharepoint/tools -v            # 24 pruebas
 python3 infrastructure/sharepoint/tools/simulate.py infrastructure/sharepoint/fixtures/estado-inicial.ejemplo.json            # plan AUDITAR
 python3 infrastructure/sharepoint/tools/simulate.py infrastructure/sharepoint/fixtures/estado-inicial.ejemplo.json --aplicar  # APLICAR simulado
 ```

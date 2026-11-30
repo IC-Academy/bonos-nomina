@@ -36,11 +36,11 @@
           "compatibleTypes": [
             "Text"
           ],
-          "required": true,
+          "required": false,
           "indexed": true,
-          "unique": true,
+          "unique": false,
           "create": true,
-          "schemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+          "schemaXml": "<Field Type=\"Text\" Name=\"Correo\" StaticName=\"Correo\" DisplayName=\"Correo\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
         },
         {
           "internalName": "EntraObjectID",
@@ -48,11 +48,11 @@
           "compatibleTypes": [
             "Text"
           ],
-          "required": false,
+          "required": true,
           "indexed": true,
-          "unique": false,
+          "unique": true,
           "create": true,
-          "schemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+          "schemaXml": "<Field Type=\"Text\" Name=\"EntraObjectID\" StaticName=\"EntraObjectID\" DisplayName=\"EntraObjectID\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
         },
         {
           "internalName": "Rol",
@@ -346,16 +346,16 @@
           "schemaXml": null
         },
         {
-          "internalName": "CodigoHuman",
-          "logicalType": "Text",
+          "internalName": "HomologadoHuman",
+          "logicalType": "Boolean",
           "compatibleTypes": [
-            "Text"
+            "Boolean"
           ],
           "required": false,
-          "indexed": true,
+          "indexed": false,
           "unique": false,
           "create": true,
-          "schemaXml": "<Field Type=\"Text\" Name=\"CodigoHuman\" StaticName=\"CodigoHuman\" DisplayName=\"CodigoHuman\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
+          "schemaXml": "<Field Type=\"Boolean\" Name=\"HomologadoHuman\" StaticName=\"HomologadoHuman\" DisplayName=\"HomologadoHuman\" Required=\"FALSE\"><Default>0</Default></Field>"
         }
       ]
     },
@@ -386,6 +386,18 @@
           "unique": true,
           "create": true,
           "schemaXml": "<Field Type=\"Text\" Name=\"LlaveOrigen\" StaticName=\"LlaveOrigen\" DisplayName=\"LlaveOrigen\" Required=\"TRUE\" Indexed=\"TRUE\" EnforceUniqueValues=\"TRUE\" MaxLength=\"255\" />"
+        },
+        {
+          "internalName": "LlaveNegocio",
+          "logicalType": "Text",
+          "compatibleTypes": [
+            "Text"
+          ],
+          "required": false,
+          "indexed": true,
+          "unique": false,
+          "create": true,
+          "schemaXml": "<Field Type=\"Text\" Name=\"LlaveNegocio\" StaticName=\"LlaveNegocio\" DisplayName=\"LlaveNegocio\" Required=\"FALSE\" Indexed=\"TRUE\" MaxLength=\"255\" />"
         },
         {
           "internalName": "PeriodoID",
@@ -1428,7 +1440,7 @@
           "indexed": true,
           "unique": false,
           "create": true,
-          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>GENERADO</Default></Field>"
+          "schemaXml": "<Field Type=\"Choice\" Name=\"Estatus\" StaticName=\"Estatus\" DisplayName=\"Estatus\" Required=\"FALSE\" Indexed=\"TRUE\" Format=\"Dropdown\" FillInChoice=\"FALSE\"><CHOICES><CHOICE>EN_PROCESO</CHOICE><CHOICE>GENERADO</CHOICE><CHOICE>ENVIADO</CHOICE><CHOICE>CONCILIADO</CHOICE><CHOICE>ERROR</CHOICE><CHOICE>ANULADO</CHOICE></CHOICES><Default>EN_PROCESO</Default></Field>"
         }
       ]
     },

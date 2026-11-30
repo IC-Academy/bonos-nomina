@@ -50,9 +50,24 @@ class TestEsquema(unittest.TestCase):
         fd = build.build_field_definitions(self.schema)
         con = next(l for l in fd["lists"] if l["title"] == "Bonos_Conceptos")
         creatable = [f["internalName"] for f in con["fields"] if f["create"]]
-        self.assertEqual(creatable, ["CodigoHuman"])
-        codigo = next(f for f in con["fields"] if f["internalName"] == "CodigoHuman")
-        self.assertFalse(codigo["unique"], "CodigoHuman no debe ser único hasta confirmar códigos oficiales")
+        self.assertEqual(creatable, ["HomologadoHuman"], "Title es el identificador; no se crea CodigoHuman")
+        h = next(f for f in con["fields"] if f["internalName"] == "HomologadoHuman")
+        self.assertIn("<Default>0</Default>", h["schemaXml"], "Por defecto no homologado (bloqueado para exportación)")
+
+    def test_ajustes_autorizados(self):
+        fd = {l["title"]: {f["internalName"]: f for f in l["fields"]} for l in build.build_field_definitions(self.schema)["lists"]}
+        mov = fd["Bonos_Movimientos"]
+        self.assertTrue(mov["LlaveOrigen"]["unique"] and mov["LlaveOrigen"]["required"] and mov["LlaveOrigen"]["indexed"])
+        self.assertTrue(mov["LlaveNegocio"]["indexed"])
+        self.assertFalse(mov["LlaveNegocio"]["unique"], "La duplicidad de negocio se valida en backend, no se bloquea")
+        usr = fd["Bonos_Usuarios"]
+        self.assertTrue(usr["EntraObjectID"]["unique"] and usr["EntraObjectID"]["required"])
+        self.assertFalse(usr["Correo"]["unique"])
+        exp = next(f for f in next(l for l in self.schema["lists"] if l["title"] == "Bonos_Exportaciones")["fields"] if f["name"] == "Estatus")
+        for estado in ("EN_PROCESO", "ERROR", "GENERADO"):
+            self.assertIn(estado, exp["choices"])
+        self.assertEqual(exp["default"], "EN_PROCESO")
+        self.assertTrue(fd["Bonos_Exportaciones"]["LlaveIdempotencia"]["unique"])
 
 
 class TestXml(unittest.TestCase):
